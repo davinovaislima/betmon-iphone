@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bet Monitor" />
+  <title>Bet Monitor · Painel Público iPhone</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-3 pb-10 space-y-4">
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Bet Monitor · iPhone</h1>
+          <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)]/15 text-[var(--warning)] whitespace-nowrap">
+            <span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            Snapshot Local
+          </span>
+        </div>
+        <p id="subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">Carregando telemetria pública...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="autoBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">
+          Auto 60s: ON
+        </button>
+        <button id="refreshBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap active:opacity-80">
+          Atualizar
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Tabs -->
+    <nav class="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
+      <button data-tab="resumo" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">Resumo &amp; Meta</button>
+      <button data-tab="contas" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">Contas</button>
+      <button data-tab="cupons" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">Cupons</button>
+      <button data-tab="auditoria" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">Auditoria &amp; Top 10</button>
+    </nav>
+
+    <!-- TAB 1: RESUMO & META -->
+    <section id="tab-resumo" class="tab-panel space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+          <p class="text-xs text-[var(--muted-foreground)]">Banca Real</p>
+          <p id="kpiBrl" class="text-xl font-bold tabular-nums mt-1">R$ 0,00</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+          <p class="text-xs text-[var(--muted-foreground)]">Bônus</p>
+          <p id="kpiBonus" class="text-xl font-bold tabular-nums mt-1 text-[var(--warning)]">R$ 0,00</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+          <p class="text-xs text-[var(--muted-foreground)]">Gemas</p>
+          <p id="kpiGemas" class="text-xl font-bold tabular-nums mt-1 text-[var(--accent)]">0</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+          <p class="text-xs text-[var(--muted-foreground)]">Contas Medidas</p>
+          <p id="kpiContas" class="text-xl font-bold tabular-nums mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Meta de Saque -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Meta de Saque Mínimo (R$ 20,00)</h2>
+            <p id="metaDesc" class="text-xs text-[var(--muted-foreground)] mt-0.5">Progresso das 5 contas mais próximas do saque</p>
+          </div>
+          <span id="metaReady" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--warning)]/15 text-[var(--warning)]">0 aptas</span>
+        </div>
+        <div id="metaBars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Gráfico SVG Banca por Casa -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">Banca Real por Casa (Top 6)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">BRL + Contas</span>
+        </div>
+        <div id="houseChart" class="w-full"></div>
+      </div>
+
+      <!-- Saúde da Infra -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <h2 class="text-sm font-bold">Saúde da Infraestrutura</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Serviços VM</div>
+            <div id="infSvc" class="font-bold text-sm mt-0.5 tabular-nums">—</div>
+          </div>
+          <div class="p-2.5 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Túnel BR (18118)</div>
+            <div id="infTunnel" class="font-bold text-sm mt-0.5">—</div>
+          </div>
+          <div class="p-2.5 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Chrome Sync</div>
+            <div id="infChrome" class="font-bold text-sm mt-0.5 tabular-nums">—</div>
+          </div>
+          <div class="p-2.5 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Tokens Expirados</div>
+            <div id="infExp" class="font-bold text-sm mt-0.5 tabular-nums">—</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+          <div class="p-2 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Aplicados Hoje</div>
+            <div id="infApplied" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-2 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Giros Hoje</div>
+            <div id="infSpins" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-2 rounded-xl border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Testes/Ciclo</div>
+            <div id="infTested" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONTAS -->
+    <section id="tab-contas" class="tab-panel hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2.5">
+        <input id="acctSearch" type="search" placeholder="Buscar casa ou ID mascarado..." class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] outline-none" />
+        <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
+          <button data-af="all" class="af-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Todas</button>
+          <button data-af="ge3" class="af-btn px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">&ge; R$ 3,00</button>
+          <button data-af="bonus" class="af-btn px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">Com Bônus</button>
+          <button data-af="bingu.bet" class="af-btn px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">bingu.bet</button>
+          <button data-af="vamoai.bet" class="af-btn px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">vamoai.bet</button>
+          <button data-af="apostebr.bet" class="af-btn px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">apostebr.bet</button>
+        </div>
+      </div>
+      <p id="acctCount" class="text-xs text-[var(--muted-foreground)] px-1"></p>
+      <div id="acctList" class="space-y-2"></div>
+    </section>
+
+    <!-- TAB 3: CUPONS -->
+    <section id="tab-cupons" class="tab-panel hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-wrap gap-2 items-center">
+        <input id="cpnSearch" type="search" placeholder="Filtrar casa, canal ou código..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] outline-none" />
+        <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] whitespace-nowrap">
+          <input id="cpnOnlyCodes" type="checkbox" checked class="accent-[var(--primary)]" /> Só com código
+        </label>
+      </div>
+      <div id="cpnToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-lg z-50">Código copiado!</div>
+      <div id="cpnList" class="space-y-2"></div>
+    </section>
+
+    <!-- TAB 4: AUDITORIA & TOP 10 -->
+    <section id="tab-auditoria" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <h2 class="text-sm font-bold text-[var(--error)]">Erros Críticos Detectados em Produção</h2>
+        <ul class="space-y-2 text-xs">
+          <li class="p-2.5 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10"><strong>401 em /api/public/wins e /funnel:</strong> VM chamava `:8399` sem `?k=`. Corrigido na branch `rescue/final-sync` via `_p8399_url()`.</li>
+          <li class="p-2.5 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/10"><strong>Túnel BR (18118) offline &amp; Chrome Sync 0/3:</strong> bloqueia casas geo-restritas e `pixejoga`/`trevinho`/`jogatudo`.</li>
+          <li class="p-2.5 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/10"><strong>43/291 tokens expirados + 429 em bingu.bet:</strong> bingu concentra 64% da banca (R$ 143,25) e exige fila sequencial anti-429.</li>
+          <li class="p-2.5 rounded-xl border border-[var(--card-border)]"><strong>Diluição da banca:</strong> R$ 223,21 divididos em 229 contas (média R$ 0,97; máx R$ 7,00; 0 contas ≥ R$ 20).</li>
+          <li class="p-2.5 rounded-xl border border-[var(--card-border)]"><strong>Descompasso Canal × Casa:</strong> &gt;70% dos cupons do Telegram vão para `popgld99`, `bingoemcasa17`, `11rio`, `99jogo`, `40win`, `betweb`, `5gbet`, `vegasclubbet`.</li>
+        </ul>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">Checklist Top 10 para Bater a Meta</h2>
+          <span id="top10Done" class="text-xs font-semibold text-[var(--primary)] tabular-nums">0/10</span>
+        </div>
+        <div id="top10List" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2">
+      Dados públicos mascarados (zero CPF/e-mail/token exposto) · Branch `rescue/final-sync`
+    </footer>
+  </div>
+
+  <script>
+    const WORKER = "https://betmon-keepalive.lantonny10.workers.dev";
+    const FALLBACK = {"atualizado_brt": "2026-12-25T01:47:10", "totais": {"brl": 223.21, "bonus": 71.66, "gemas": 128500, "cashback": 0.0}, "contas_medidas": 229, "falhas_count": 38, "houses": [{"dominio": "bingu.bet", "count": 46, "brl": 143.25, "bonus": 0.0, "gemas": 0}, {"dominio": "vamoai.bet", "count": 51, "brl": 68.04, "bonus": 0.11, "gemas": 25500}, {"dominio": "apostebr.bet", "count": 50, "brl": 5.72, "bonus": 71.3, "gemas": 83000}, {"dominio": "chamabets.com", "count": 49, "brl": 3.46, "bonus": 0.0, "gemas": 0}, {"dominio": "tecnosbet.com", "count": 7, "brl": 0.63, "bonus": 0.0, "gemas": 0}, {"dominio": "ox75.com", "count": 2, "brl": 0.62, "bonus": 0.25, "gemas": 20000}, {"dominio": "rmbanca.com", "count": 1, "brl": 0.53, "bonus": 0.0, "gemas": 0}, {"dominio": "horadabet.win", "count": 3, "brl": 0.34, "bonus": 0.0, "gemas": 0}, {"dominio": "apostatoda.bet", "count": 1, "brl": 0.28, "bonus": 0.0, "gemas": 0}, {"dominio": "velvetspin.fun", "count": 1, "brl": 0.18, "bonus": 0.0, "gemas": 0}, {"dominio": "tecno1.bet", "count": 1, "brl": 0.08, "bonus": 0.0, "gemas": 0}, {"dominio": "vegasclubbet.com", "count": 1, "brl": 0.05, "bonus": 0.0, "gemas": 0}, {"dominio": "betdagalera.io", "count": 1, "brl": 0.02, "bonus": 0.0, "gemas": 0}, {"dominio": "braz.win", "count": 1, "brl": 0.01, "bonus": 0.0, "gemas": 0}, {"dominio": "5gbet.com", "count": 1, "brl": 0.0, "bonus": 0.0, "gemas": 0}], "contas": [{"dominio": "bingu.bet", "conta_mask": "hnhnch***@gmail.com", "brl": 7.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "davino***@gmail.com", "brl": 6.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "djnunu***@gmail.com", "brl": 6.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "dvubib***@gmail.com", "brl": 6.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "fvifmv***@gmail.com", "brl": 6.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "joao***@gmail.com", "brl": 5.11, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "nnf***@gmail.com", "brl": 5.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "shfh***@gmail.com", "brl": 5.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "davino***@gmail.com", "brl": 4.14, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "anfdun***@gmail.com", "brl": 4.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "jjncjd***@gmail.com", "brl": 4.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "rarara***@gmai.com", "brl": 4.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "sinnfi***@gmail.com", "brl": 4.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "smuviv***@gmail.com", "brl": 4.0, "bonus": 0.0, "gemas": 0}, {"dominio": "vamoai.bet", "conta_mask": "086***545", "brl": 3.91, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "708***495", "brl": 3.39, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "101***590", "brl": 3.26, "bonus": 0.0, "gemas": 500}, {"dominio": "bingu.bet", "conta_mask": "antonn***@icloud.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "antonn***@gmail.comaa", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "cjdnjn***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "cnhch***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "ddfnjd***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "dnund***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "dnvndn***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "jamile***@jamile.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "kdndkd***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "ndidin***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "nhfnn***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "njdn***@gmail.com", "brl": 3.0, "bonus": 0.0, "gemas": 0}, {"dominio": "vamoai.bet", "conta_mask": "071***566", "brl": 2.94, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "110***914", "brl": 2.66, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "021***309", "brl": 2.65, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "312***553", "brl": 2.64, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "000***542", "brl": 2.59, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "864***595", "brl": 2.45, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "043***907", "brl": 2.44, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "009***455", "brl": 2.25, "bonus": 0.0, "gemas": 500}, {"dominio": "bingu.bet", "conta_mask": "bsbubd***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "cncjn***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "ddnjvn***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "djnjf***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "dmdmd***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "gigig***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "jnndun***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "jscnud***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "jssjsj***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "maria***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "ndunud***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "njvnun***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "qjnufn***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "sanaaa***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "scjnjn***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "sfbnb***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "bingu.bet", "conta_mask": "sjfnjf***@gmail.com", "brl": 2.0, "bonus": 0.0, "gemas": 0}, {"dominio": "vamoai.bet", "conta_mask": "041***583", "brl": 1.98, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "079***570", "brl": 1.62, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "103***460", "brl": 1.57, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "022***181", "brl": 1.53, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "476***854", "brl": 1.52, "bonus": 0.0, "gemas": 500}, {"dominio": "vamoai.bet", "conta_mask": "125***902", "brl": 1.49, "bonus": 0.0, "gemas": 500}], "coupons": [{"time": "04/12 21:00:03", "domain": "braz.win", "chat": "BRAZ.win 🇧🇷🔥", "codes": ["LIBERADO", "BRAZBRAZ"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:46:29", "domain": "jogatudo.com", "chat": "JOGATUDO - BÔNUS 🎁💰", "codes": ["PRIMEIROS", "DIGITAREM", "ADM10"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:47:01", "domain": "11rio.com", "chat": "11RIO / Canal Official® 🎁", "codes": ["118118", "11RIO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:47:02", "domain": "11rio.com", "chat": "11RIO / Canal Official® 🎁", "codes": ["11RIO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:47:45", "domain": "5gbet.com", "chat": "5Gbet |Canal Oficial", "codes": ["58080"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:48:01", "domain": "99jogo.com", "chat": "Cooperação da aliança", "codes": ["58885", "ABCBET"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:48:03", "domain": "40win.vip", "chat": "Cooperação da aliança", "codes": ["GRATUITOS", "4030"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:54:52", "domain": "99jogo.com", "chat": "Cooperação da aliança", "codes": ["ABCBET"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:56:18", "domain": "11rio.com", "chat": "11RIO / Canal Official® 🎁", "codes": ["GREGARUCPSIVE", "11RIO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:57:24", "domain": "5gbet.com", "chat": "5Gbet |Canal Oficial", "codes": ["1600000", "00000"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "07/12 22:58:35", "domain": "99jogo.com", "chat": "Canal Oficial ®", "codes": ["9930", "BIR", "DIVULGADO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 00:12:57", "domain": "ox75.com", "chat": "davi_cupons_bot", "codes": ["DETECTADO", "PARCEIRO", "ESTRAT"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 00:13:00", "domain": "reidabet2.net", "chat": "davi_cupons_bot", "codes": ["DETECTADO", "REIDABET2", "RODADAS"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:48:00", "domain": "11rio.com", "chat": "11RIO / Canal Official® 🎁", "codes": ["552255", "TIS", "ABAIXO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:55:54", "domain": "99jogo.com", "chat": "💸 𝗖𝗛𝗔𝗧 𝗗𝗔 𝗙𝗔𝗠Í𝗟𝗜𝗔 𝟮𝗞𝟮𝟱 💸", "codes": ["9850", "023", "PLATAFORMA"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:56:15", "domain": "muitobom1.bet", "chat": "🎁CHAT BÔNUS NO CADASTRO", "codes": ["APOSTARSO", "PRAGMATIC"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:56:29", "domain": "ox75.com", "chat": "🎁CHAT BÔNUS NO CADASTRO", "codes": ["ACESSE", "GANHE"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:57:20", "domain": "99jogo.com", "chat": "Cooperação da aliança", "codes": ["FINALMENTE", "12308", "123888"], "category": "100% SEM DEPOSITO / FREE"}, {"dominio": "", "time": "08/12 11:58:00", "domain": "bingoaovivo19.net", "chat": "GRUPO VIP - BV", "codes": ["CONCLUIDAS"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:58:48", "domain": "bingoemcasa17.com", "chat": "Bingoemcasa #1", "codes": ["LIBERA", "RAS10", "BINGO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 11:59:16", "domain": "br365.io", "chat": "TREBOR BÔNUS (OFICIAL)", "codes": ["DIAS", "CHECK", "REQUISITOS"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 12:29:17", "domain": "jogatudo.com", "chat": "🎁CHAT BÔNUS NO CADASTRO", "codes": ["RECEBA", "RATINHO"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 12:41:59", "domain": "h0101bet.com", "chat": "@vencedoresofc (Web)", "codes": ["023", "TODOS", "0101BET"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 12:43:07", "domain": "11rio.com", "chat": "BÔNUS DE CASSINOS GRÁTIS", "codes": ["DISPON", "552255", "023"], "category": "100% SEM DEPOSITO / FREE"}, {"time": "08/12 12:43:57", "domain": "apostaboom.bet", "chat": "💲🏆 CHAT THG 🏆🤑", "codes": ["IZT7RZ6", "DIGITE", "APLICADO"], "category": "100% SEM DEPOSITO / FREE"}]};
+
+    const TOP10 = [
+      { id: 1, title: "Concentrar drops e giros nas Top 20 contas (bingu R$ 5–7, apostebr R$ 71 bônus)", prio: "P0" },
+      { id: 2, title: "Publicar fixes de rescue/final-sync na VM (401, 403, tg-spoiler, VegasClub, freespins)", prio: "P0" },
+      { id: 3, title: "Religar Túnel BR (18118) e Chrome Cookie Sync (0/3 → 3/3)", prio: "P0" },
+      { id: 4, title: "Priorizar adaptadores das casas com >70% dos cupons (popgld99, 11rio, 99jogo, 40win)", prio: "P1" },
+      { id: 5, title: "Fila dedicada anti-429 para bingu.bet + renovar 43 tokens expirados", prio: "P1" },
+      { id: 6, title: "Reativar roletas/check-ins e freespin_auto_player (is_fs=1, frn>0)", prio: "P1" },
+      { id: 7, title: "Criar adaptador Laravel/Sanctum para plataforma viva (imperiovip.bet)", prio: "P2" },
+      { id: 8, title: "Mapa casa→logins válidos (cortar 37k tentativas/ciclo às cegas)", prio: "P2" },
+      { id: 9, title: "Self-healer outage-aware + alerta ntfy imediato ao cruzar R$ 20", prio: "P2" },
+      { id: 10, title: "Versionar servidor_painel.py limpo e atualizar 7 asserções legadas de pytest", prio: "P3" }
+    ];
+
+    const state = {
+      live: false,
+      autoRefresh: true,
+      timer: null,
+      acctFilter: "all",
+      totals: FALLBACK.totais,
+      contasMedidas: FALLBACK.contas_medidas,
+      accounts: FALLBACK.contas,
+      houses: FALLBACK.houses,
+      coupons: FALLBACK.coupons,
+      updated: FALLBACK.atualizado_brt,
+      infra: { svc: "7/7", tunnel: "offline", chrome: "0/3", exp: "43/291", applied: 0, spins: 0, tested: 37059 }
+    };
+
+    const brlFmt = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ",");
+    const numFmt = v => Number(v || 0).toLocaleString("pt-BR");
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function maskSafe(s) {
+      const v = String(s || "principal");
+      if (v.includes("***") || v === "principal") return v;
+      if (v.includes("@")) { const [u, d] = v.split("@"); return u.slice(0, 2) + "***@" + d; }
+      const dig = v.replace(/\D/g, "");
+      if (dig.length === 11) return dig.slice(0, 3) + "***" + dig.slice(-2);
+      return v.length > 4 ? v.slice(0, 2) + "***" : "***";
+    }
+
+    function renderSummary() {
+      document.getElementById("kpiBrl").textContent = brlFmt(state.totals.brl);
+      document.getElementById("kpiBonus").textContent = brlFmt(state.totals.bonus);
+      document.getElementById("kpiGemas").textContent = numFmt(state.totals.gemas);
+      document.getElementById("kpiContas").textContent = numFmt(state.contasMedidas);
+
+      const badge = document.getElementById("liveBadge");
+      badge.className = state.live
+        ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--success)]/15 text-[var(--success)] whitespace-nowrap"
+        : "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)]/15 text-[var(--warning)] whitespace-nowrap";
+      badge.lastChild.textContent = state.live ? " Ao Vivo · Worker" : " Snapshot Local";
+      document.getElementById("subtitle").textContent = "Atualizado: " + (state.updated || "—");
+
+      // Meta de Saque
+      const sorted = [...state.accounts].sort((a, b) => (b.brl || 0) - (a.brl || 0));
+      const ready = sorted.filter(a => (a.brl || 0) >= 20).length;
+      const readyEl = document.getElementById("metaReady");
+      readyEl.textContent = ready + (ready === 1 ? " apta" : " aptas");
+      readyEl.className = ready > 0
+        ? "px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--success)]/15 text-[var(--success)]"
+        : "px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--warning)]/15 text-[var(--warning)]";
+
+      const metaBars = document.getElementById("metaBars");
+      metaBars.innerHTML = sorted.slice(0, 5).map(a => {
+        const pct = Math.min(100, Math.round(((a.brl || 0) / 20) * 100));
+        return `<div class="space-y-1">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="truncate font-medium">${esc(a.dominio)} <span class="text-[var(--muted-foreground)] font-normal">${esc(maskSafe(a.conta_mask || a.conta))}</span></span>
+            <span class="font-mono tabular-nums font-semibold whitespace-nowrap">${brlFmt(a.brl)} (${pct}%)</span>
+          </div>
+          <div class="h-2 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--card-border)]">
+            <div class="h-full rounded-full" style="width:${pct}%;background:var(${pct >= 100 ? "--success" : "--primary"});"></div>
+          </div>
+        </div>`;
+      }).join("");
+
+      // SVG Chart
+      const topH = state.houses.slice(0, 6);
+      const maxBrl = Math.max(1, ...topH.map(h => h.brl || 0));
+      const colors = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+      const rowH = 34;
+      const svgH = topH.length * rowH + 8;
+      document.getElementById("houseChart").innerHTML = `<svg viewBox="0 0 380 ${svgH}" class="w-full h-auto" role="img" aria-label="Banca por casa">
+        ${topH.map((h, i) => {
+          const y = i * rowH + 6;
+          const w = Math.max(4, Math.round(((h.brl || 0) / maxBrl) * 175));
+          return `<text x="0" y="${y + 15}" font-size="12" fill="var(--foreground)">${esc(h.dominio)}</text>
+            <rect x="118" y="${y + 4}" width="175" height="14" rx="7" fill="var(--background)" stroke="var(--card-border)" />
+            <rect x="118" y="${y + 4}" width="${w}" height="14" rx="7" fill="var(${colors[i % colors.length]})" />
+            <text x="378" y="${y + 15}" font-size="12" text-anchor="end" font-weight="600" fill="var(--foreground)">${brlFmt(h.brl)}</text>`;
+        }).join("")}
+      </svg>`;
+
+      // Infra
+      document.getElementById("infSvc").textContent = state.infra.svc;
+      const tEl = document.getElementById("infTunnel");
+      tEl.textContent = state.infra.tunnel;
+      tEl.style.color = state.infra.tunnel === "online" ? "var(--success)" : "var(--error)";
+      document.getElementById("infChrome").textContent = state.infra.chrome;
+      document.getElementById("infExp").textContent = state.infra.exp;
+      document.getElementById("infApplied").textContent = numFmt(state.infra.applied);
+      document.getElementById("infSpins").textContent = numFmt(state.infra.spins);
+      document.getElementById("infTested").textContent = numFmt(state.infra.tested);
+    }
+
+    function renderAccounts() {
+      const q = (document.getElementById("acctSearch").value || "").toLowerCase().trim();
+      const f = state.acctFilter;
+      const list = state.accounts.filter(a => {
+        const d = (a.dominio || "").toLowerCase();
+        const m = maskSafe(a.conta_mask || a.conta).toLowerCase();
+        if (q && !d.includes(q) && !m.includes(q)) return false;
+        if (f === "ge3") return (a.brl || 0) >= 3;
+        if (f === "bonus") return (a.bonus || 0) > 0;
+        if (f !== "all") return d === f;
+        return true;
+      });
+      document.getElementById("acctCount").textContent = list.length + " contas exibidas";
+      document.getElementById("acctList").innerHTML = list.slice(0, 120).map(a => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${esc(a.dominio)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono truncate">${esc(maskSafe(a.conta_mask || a.conta))}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold tabular-nums">${brlFmt(a.brl)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${a.bonus > 0 ? "Bônus " + brlFmt(a.bonus) : (a.gemas > 0 ? numFmt(a.gemas) + " gemas" : "—")}</div>
+          </div>
+        </div>
+      `).join("") || `<div class="text-xs text-center text-[var(--muted-foreground)] py-6">Nenhuma conta para este filtro.</div>`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("cpnToast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 1500);
+    }
+
+    function copyCode(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast("Copiado: " + code)).catch(() => showToast(code));
+      } else {
+        showToast("Código: " + code);
+      }
+    }
+
+    function renderCoupons() {
+      const q = (document.getElementById("cpnSearch").value || "").toLowerCase().trim();
+      const only = document.getElementById("cpnOnlyCodes").checked;
+      const list = state.coupons.filter(c => {
+        const codes = c.codes || [];
+        if (only && codes.length === 0) return false;
+        const hay = [c.domain, c.chat, ...codes].join(" ").toLowerCase();
+        return !q || hay.includes(q);
+      });
+      document.getElementById("cpnList").innerHTML = list.slice(0, 60).map(c => {
+        const chips = (c.codes || []).map(cd =>
+          `<button type="button" data-copy="${esc(cd)}" class="copy-btn px-2.5 py-1 rounded-lg bg-[var(--primary)]/15 text-[var(--primary)] font-mono text-xs font-semibold active:opacity-70">${esc(cd)}</button>`
+        ).join("");
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold truncate">${esc(c.domain || "casa?")}</span>
+            <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">${esc(c.time || "")}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(c.chat || "")}</div>
+          <div class="flex flex-wrap gap-1.5">${chips || '<span class="text-xs text-[var(--muted-foreground)]">Sem código</span>'}</div>
+        </div>`;
+      }).join("") || `<div class="text-xs text-center text-[var(--muted-foreground)] py-6">Nenhum cupom encontrado.</div>`;
+
+      document.querySelectorAll(".copy-btn").forEach(b => b.addEventListener("click", () => copyCode(b.dataset.copy)));
+    }
+
+    function renderTop10() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("betmon_top10") || "{}"); } catch {}
+      const done = TOP10.filter(x => saved[x.id]).length;
+      document.getElementById("top10Done").textContent = done + "/10";
+      document.getElementById("top10List").innerHTML = TOP10.map(item => {
+        const chk = !!saved[item.id];
+        return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--card-border)] cursor-pointer ${chk ? "opacity-60" : ""}">
+          <input type="checkbox" data-tid="${item.id}" ${chk ? "checked" : ""} class="tid-chk mt-0.5 accent-[var(--primary)]" />
+          <div class="min-w-0 flex-1 text-xs">
+            <div class="font-medium ${chk ? "line-through" : ""}"><span class="font-bold text-[var(--primary)]">${item.prio}</span> · ${esc(item.title)}</div>
+          </div>
+        </label>`;
+      }).join("");
+      document.querySelectorAll(".tid-chk").forEach(el => {
+        el.addEventListener("change", () => {
+          saved[el.dataset.tid] = el.checked;
+          try { localStorage.setItem("betmon_top10", JSON.stringify(saved)); } catch {}
+          renderTop10();
+        });
+      });
+    }
+
+    async function fetchJson(path) {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const r = await fetch(WORKER + path, { signal: ctrl.signal, cache: "no-store" });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch { return null; }
+      finally { clearTimeout(to); }
+    }
+
+    async function refreshLive() {
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "...";
+      const [ov, bal, cpn, exp, tun, chr] = await Promise.all([
+        fetchJson("/api/public/overview"),
+        fetchJson("/api/public/balances"),
+        fetchJson("/api/public/coupons"),
+        fetchJson("/api/public/expired"),
+        fetchJson("/api/public/br-tunnel-status"),
+        fetchJson("/api/public/chrome-sync-status"),
+      ]);
+      if (bal && bal.totais) {
+        state.live = true;
+        state.totals = bal.totais;
+        state.contasMedidas = bal.contas_medidas || (bal.contas || []).length;
+        state.updated = bal.atualizado_brt || bal.gerado || state.updated;
+        const allC = [...(bal.contas || []), ...(bal.contas_zeradas || [])];
+        state.accounts = allC.map(c => ({
+          dominio: c.dominio || "?",
+          conta_mask: maskSafe(c.conta_mask || c.conta),
+          brl: Number(c.brl || 0),
+          bonus: Number(c.bonus || 0),
+          gemas: Number(c.gemas || 0),
+        })).sort((a, b) => b.brl - a.brl);
+        const hm = {};
+        for (const c of state.accounts) {
+          if (!hm[c.dominio]) hm[c.dominio] = { dominio: c.dominio, count: 0, brl: 0, bonus: 0, gemas: 0 };
+          hm[c.dominio].count++;
+          hm[c.dominio].brl += c.brl;
+          hm[c.dominio].bonus += c.bonus;
+          hm[c.dominio].gemas += c.gemas;
+        }
+        state.houses = Object.values(hm).sort((a, b) => b.brl - a.brl);
+      }
+      if (cpn && Array.isArray(cpn.items)) {
+        state.coupons = cpn.items.map(r => ({
+          time: String(r.time || r.time_brt || "").slice(0, 16),
+          domain: r.domain || "",
+          chat: r.chat || "",
+          codes: r.codes || [],
+          category: r.category || "FREE",
+        }));
+      }
+      if (ov) {
+        if (ov.servicos) state.infra.svc = `${ov.servicos.ativos}/${ov.servicos.total}`;
+        state.infra.applied = ov.aplicados_hoje || 0;
+        if (ov.giros_hoje) state.infra.spins = ov.giros_hoje.total || 0;
+        if (ov.ciclos) state.infra.tested = ov.ciclos.codigos_testados || 0;
+      }
+      if (exp && exp.resumo) state.infra.exp = `${exp.resumo.api_direta_expirado}/${exp.resumo.total}`;
+      if (tun && tun.status) state.infra.tunnel = tun.status;
+      if (chr && chr.resumo) state.infra.chrome = `${chr.resumo.ativas || 0}/${chr.resumo.total || 3}`;
+      btn.textContent = "Atualizar";
+      renderSummary();
+      renderAccounts();
+      renderCoupons();
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = b === btn
+            ? "tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]";
+        });
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + target));
+      });
+    });
+
+    // Filters
+    document.querySelectorAll(".af-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.acctFilter = btn.dataset.af;
+        document.querySelectorAll(".af-btn").forEach(b => {
+          b.className = b === btn
+            ? "af-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "af-btn px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]";
+        });
+        renderAccounts();
+      });
+    });
+
+    document.getElementById("acctSearch").addEventListener("input", renderAccounts);
+    document.getElementById("cpnSearch").addEventListener("input", renderCoupons);
+    document.getElementById("cpnOnlyCodes").addEventListener("change", renderCoupons);
+    document.getElementById("refreshBtn").addEventListener("click", refreshLive);
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      state.autoRefresh = !state.autoRefresh;
+      document.getElementById("autoBtn").textContent = "Auto 60s: " + (state.autoRefresh ? "ON" : "OFF");
+      if (state.autoRefresh) startTimer(); else clearInterval(state.timer);
+    });
+
+    function startTimer() {
+      clearInterval(state.timer);
+      state.timer = setInterval(() => { if (state.autoRefresh) refreshLive(); }, 60000);
+    }
+
+    renderSummary();
+    renderAccounts();
+    renderCoupons();
+    renderTop10();
+    refreshLive();
+    startTimer();
+  </script>
+</body>
+</html>
