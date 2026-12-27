@@ -1,604 +1,2299 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bet Monitor" />
-  <meta name="theme-color" content="#070b14" />
-  <title>Bet Monitor · Painel Gratuito (Sem Azure)</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #070b14;
-      --card: rgba(15, 23, 42, 0.86);
-      --border: rgba(148, 163, 184, 0.16);
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --sky: #38bdf8;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at 12% 0%, rgba(16,185,129,0.14), transparent 38%),
-                  radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10), transparent 35%),
-                  var(--bg);
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      padding-bottom: calc(86px + env(safe-area-inset-bottom));
-      min-height: 100vh;
-    }
-    .glass {
-      background: var(--card);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .tab-bar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(7, 11, 20, 0.94);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      z-index: 40;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .badge-ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
-    .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
-    .badge-err { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
-    .badge-sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
-    .progress-track { height: 10px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #34d399, #38bdf8); transition: width .4s ease; }
-    .code-chip {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-      background: rgba(16,185,129,0.14);
-      border: 1px solid rgba(16,185,129,0.38);
-      color: #a7f3d0;
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .code-chip:active { transform: scale(0.95); }
-    @media (min-width: 900px) {
-      body { padding-bottom: 40px; }
-      .tab-bar { display: none; }
-      .desktop-nav { display: flex !important; }
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(96px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      background: #10b981;
-      color: #022c22;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      z-index: 60;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s ease;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BetMonitor · Central Operacional</title>
+<style>
+  :root, html[data-theme="dark"] {
+    --bg: #090b10;
+    --bg-elev: #0e1117;
+    --surface: #12161f;
+    --surface-2: #171c28;
+    --surface-3: #1e2535;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f3f5f8;
+    --text-2: #cbd5e1;
+    --muted: #8b95a7;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-soft: rgba(56, 189, 248, 0.13);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.15);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.15);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --header-bg: rgba(9, 11, 16, 0.82);
+    --code-bg: #07090d;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  html[data-theme="light"] {
+    --bg: #f6f8fb;
+    --bg-elev: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --accent-2: #4f46e5;
+    --accent-soft: #e0f2fe;
+    --green: #059669;
+    --green-soft: #d1fae5;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --purple: #7e22ce;
+    --purple-soft: #f3e8ff;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --header-bg: rgba(246, 248, 251, 0.88);
+    --code-bg: #0f172a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1520px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 13px;
+    letter-spacing: -0.03em; box-shadow: 0 2px 12px rgba(56, 189, 248, 0.28);
+  }
+  .brand-txt h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-txt small { color: var(--muted); font-size: 11.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmd-trigger {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-width: 250px; max-width: 380px; flex: 1;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 11px; color: var(--muted); font-size: 12.5px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .cmd-trigger:hover { border-color: var(--accent); color: var(--text); }
+  .kbd {
+    font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 5px;
+    background: var(--surface-3); border: 1px solid var(--border-strong); color: var(--text-2);
+  }
+  .hdr-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .dot.warn { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .dot.err { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+
+  .wrap { max-width: 1520px; margin: 0 auto; padding: 16px 20px 64px; }
+
+  button, select, input {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 7px 11px; font-size: 12.5px; font-family: inherit;
+    min-height: 34px;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  button {
+    cursor: pointer; font-weight: 600; transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  button:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #061018; font-weight: 700; }
+  html[data-theme="light"] button.primary { color: #ffffff; }
+  button.success { background: var(--green-soft); border-color: rgba(16,185,129,0.32); color: var(--green); }
+  button.warn { background: var(--amber-soft); border-color: rgba(245,158,11,0.32); color: var(--amber); }
+  button.danger { background: var(--red-soft); border-color: rgba(239,68,68,0.32); color: var(--red); }
+  .chip { padding: 4px 9px; min-height: 28px; font-size: 11.5px; border-radius: 7px; }
+  .chip.active-chip { background: var(--accent); color: #061018; border-color: var(--accent); font-weight: 700; }
+  html[data-theme="light"] .chip.active-chip { color: #fff; }
+
+  /* Acessibilidade para botões e chips */
+  button:focus-visible, .chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  button:focus, .chip:focus {
+    outline: none;
+  }
+
+  .banner {
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px;
+    font-size: 12.5px; font-weight: 600; border: 1px solid var(--amber); background: var(--amber-soft); color: var(--text);
+  }
+  .banner.err { border-color: var(--red); background: var(--red-soft); }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+    transition: border-color 0.15s; min-width: 0;
+  }
+  .kpi:hover { border-color: var(--border-strong); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .progress { height: 5px; background: var(--surface-3); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+  .progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 999px; transition: width 0.35s ease; }
+  .progress.warn > span { background: linear-gradient(90deg, var(--amber), #f97316); }
+  .progress.err > span { background: linear-gradient(90deg, #f97316, var(--red)); }
+
+  .tabs-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; gap: 6px; min-width: max-content; }
+  .tab {
+    padding: 7px 13px; border-radius: 8px; background: transparent; border: 1px solid transparent;
+    color: var(--muted); font-weight: 600; font-size: 12.5px; cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: var(--surface-2); }
+  .tab.active { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .card-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+    border-radius: 999px; font-size: 10.5px; font-weight: 700; font-family: var(--mono);
+    letter-spacing: 0.01em; white-space: nowrap;
+  }
+  .b-ok { background: var(--green-soft); color: var(--green); }
+  .b-warn { background: var(--amber-soft); color: var(--amber); }
+  .b-err { background: var(--red-soft); color: var(--red); }
+  .b-info { background: var(--accent-soft); color: var(--accent); }
+  .b-purple { background: var(--purple-soft); color: var(--purple); }
+  .b-muted { background: var(--surface-3); color: var(--muted); }
+
+  .integ-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
+  .integ-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  }
+  .integ-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .integ-name { font-weight: 700; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .integ-det { font-size: 11px; color: var(--muted); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 9px; }
+  .svc {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+  }
+  .svc-name { font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--surface-2); color: var(--muted); font-size: 10.5px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+  .mono { font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .bar-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 54px; align-items: center; gap: 10px; cursor: pointer; padding: 4px 6px; border-radius: 7px; }
+  .bar-row:hover { background: var(--surface-2); }
+  .bar-track { height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--green)); }
+  .bar-fill.err { background: linear-gradient(90deg, #f97316, var(--red)); }
+  .bar-fill.warn { background: linear-gradient(90deg, #eab308, var(--amber)); }
+
+  .svg-chart-box {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; position: relative;
+  }
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .quality-seg { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-3); margin: 10px 0; }
+  .quality-seg > div { height: 100%; transition: width 0.35s ease; cursor: pointer; }
+
+  .timeline-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .tl-item {
+    display: grid; grid-template-columns: 104px 1fr auto; gap: 10px; align-items: start;
+    padding: 9px 11px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .tl-time { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .tl-title { font-weight: 600; font-size: 12.5px; }
+  .tl-det { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  pre.logs {
+    background: var(--code-bg); color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 9px; padding: 12px; font-family: var(--mono); font-size: 11.5px;
+    line-height: 1.55; max-height: 480px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Command Palette Modal (Raycast / Linear style) */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(5px);
+    align-items: flex-start; justify-content: center; padding: 8vh 14px 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .cmd-modal {
+    width: 100%; max-width: 640px; background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  }
+  .cmd-input-wrap {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-bottom: 1px solid var(--border); background: var(--surface-2);
+  }
+  .cmd-input-wrap input {
+    flex: 1; border: none; background: transparent; font-size: 14px; padding: 4px; min-height: 28px;
+  }
+  .cmd-results { max-height: 380px; overflow-y: auto; padding: 6px; }
+  .cmd-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; border-radius: 8px; cursor: pointer;
+  }
+  .cmd-row:hover, .cmd-row.active { background: var(--accent-soft); }
+  .cmd-row-title { font-weight: 600; font-size: 12.5px; }
+  .cmd-row-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px; color: transparent !important;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .toast {
+    display: none; position: fixed; bottom: 20px; right: 20px; z-index: 300;
+    background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 10px 15px; border-radius: 10px; font-weight: 600; font-size: 12.5px; box-shadow: var(--shadow);
+  }
+
+  @media (max-width: 1180px) {
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .topbar-inner { padding: 10px 14px; }
+    .wrap { padding: 12px 14px 56px; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .cmd-trigger { min-width: 100%; order: 3; }
+    .tl-item { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .bar-row { grid-template-columns: 110px minmax(0, 1fr) 44px; }
+    .kpi-val { font-size: 19px; }
+  }
+  @media (max-width: 420px) {
+    .hdr-actions { width: 100%; justify-content: space-between; }
+    button, select, input { min-height: 36px; }
+  }
+  /* Acessibilidade e responsividade aprimorada */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  @media (prefers-contrast: high) {
+    :root, html[data-theme="dark"] { --border: rgba(255,255,255,0.3); --border-strong: rgba(255,255,255,0.5); }
+    html[data-theme="light"] { --border: #94a3b8; --border-strong: #64748b; }
+  }
+  /* Responsividade para cards de qualidade */
+  @media (max-width: 768px) {
+    #dqMetaSummary { flex-direction: column; align-items: flex-start; }
+    #dqMetaSummary .badge { width: 100%; margin-bottom: 4px; }
+  }
+  /* Responsividade para tabs */
+  @media (max-width: 768px) {
+    .tabs { font-size: 11px; }
+    .tabs .tab { padding: 5px 9px; }
+  }
+  /* Acessibilidade aprimorada - Ciclo 3 */
+  @media (max-width: 1024px) {
+    .kpis { gap: 10px; }
+    .kpi { padding: 12px; }
+    .kpi-val { font-size: 18px; }
+  }
+  @media (max-width: 360px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 .card:last-child { margin-bottom: 0; }
+  }
+  /* Acessibilidade: foco visível aprimorado */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* Contraste aprimorado para badges */
+  .badge { box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+  .badge.b-muted { box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+  /* Títulos de cards com aria-label */
+  .card[aria-labelledby], .card-title { scroll-margin-top: 80px; }
+</style>
 </head>
 <body>
-  <header class="sticky top-0 z-30 glass border-x-0 border-t-0 px-4 py-3" style="padding-top: calc(12px + env(safe-area-inset-top));">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Bet Monitor</h1>
-          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full badge-ok">100% Grátis · Sem Azure</span>
-        </div>
-        <p id="subUpdated" class="text-[11px] text-slate-400 mt-0.5 truncate">Carregando snapshot...</p>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="refreshBtn" onclick="loadAll(true)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 active:scale-95 transition">
-          Atualizar
-        </button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">BM</div>
+      <div class="brand-txt">
+        <h1>
+          BetMonitor Ops
+          <span class="badge b-info" id="availHeaderBadge">Verificando...</span>
+        </h1>
+        <small id="lastSync">Conectando à telemetria da VM Azure (America/Sao_Paulo)...</small>
       </div>
     </div>
-    <nav class="desktop-nav hidden max-w-5xl mx-auto mt-3 gap-2">
-      <button data-tab="resumo" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
-      <button data-tab="casas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
-      <button data-tab="contas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
-      <button data-tab="cupons" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
-      <button data-tab="roletas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
-      <button data-tab="infra" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+
+    <div class="cmd-trigger" onclick="openCmdPalette()" role="button" tabindex="0" aria-label="Busca global">
+      <span>Buscar serviço, casa, cupom, log ou ação...</span>
+      <span class="kbd">⌘K</span>
+    </div>
+
+    <div class="hdr-actions">
+      <span class="pill" title="Estado incremental em tempo real">
+        <span class="dot" id="healthDot" role="img" aria-label="Estado da conexão"></span>
+        <span id="timerPill" aria-live="polite">Sync 15s</span>
+      </span>
+      <button class="chip" id="pauseBtn" onclick="togglePause()" aria-label="Pausar/Retomar sincronização automática">Pausar</button>
+      <button class="chip" onclick="manualRefresh()" aria-label="Atualizar dados da telemetria">Atualizar</button>
+      <button class="chip" onclick="exportExecutiveReportJson()" aria-label="Exportar relatório operacional em JSON">Exportar JSON</button>
+      <button class="chip" id="themeBtn" onclick="toggleTheme()" aria-label="Alternar modo escuro/claro">Modo Claro</button>
+      <button class="chip" onclick="changeToken()" aria-label="Alterar token de autenticação">Token</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="errorBanner" class="banner err"></div>
+  <div id="staleBanner" class="banner"></div>
+
+  <!-- Top Operational KPIs (Strictly Verified Data Only) -->
+  <section class="kpis">
+    <div class="kpi" style="cursor:pointer" onclick="switchTabByName('overview')">
+      <div class="kpi-top">
+        <span class="kpi-label">Disponibilidade &amp; Serviços</span>
+        <span class="badge b-muted" id="kpiSvcBadge">--</span>
+      </div>
+      <div class="kpi-val skeleton" id="kpiAvail">--%</div>
+      <div class="kpi-sub" id="kpiAvailSub">Auditando unidades systemd...</div>
+      <div class="progress" id="kpiAvailProg"><span id="kpiAvailBar" style="width:0%"></span></div>
+    </div>
+
+    <div class="kpi" style="cursor:pointer" onclick="switchTabByName('quality')">
+      <div class="kpi-top">
+        <span class="kpi-label">Qualidade de Dados</span>
+        <span class="badge b-muted" id="kpiDqBadge">--</span>
+      </div>
+      <div class="kpi-val skeleton" id="kpiConfirmed">--</div>
+      <div class="kpi-sub" id="kpiConfirmedSub">confirmados · -- ambíguos · -- inválidos</div>
+      <div class="progress"><span id="kpiDqBar" style="width:0%"></span></div>
+    </div>
+
+    <div class="kpi" style="cursor:pointer" onclick="switchTabByName('telemetry')">
+      <div class="kpi-top">
+        <span class="kpi-label">Recursos da VM</span>
+        <span class="badge b-muted" id="kpiVmBadge">--</span>
+      </div>
+      <div class="kpi-val skeleton" id="kpiVmRam">--% RAM</div>
+      <div class="kpi-sub" id="kpiVmSub">CPU --% · Disco --% · Load --</div>
+      <div class="progress" id="kpiVmProg"><span id="kpiVmBar" style="width:0%"></span></div>
+    </div>
+
+    <div class="kpi" style="cursor:pointer" onclick="switchTabByName('quality')">
+      <div class="kpi-top">
+        <span class="kpi-label">Motor IA LiteLLM</span>
+        <span class="badge b-muted" id="kpiAiBadge">--</span>
+      </div>
+      <div class="kpi-val skeleton" id="kpiAiLat">-- ms</div>
+      <div class="kpi-sub" id="kpiAiSub">cache --% · tokens --</div>
+    </div>
+
+    <div class="kpi" style="cursor:pointer" onclick="switchTabByName('bank')">
+      <div class="kpi-top">
+        <span class="kpi-label">Saldo Medido</span>
+        <span class="badge b-info" id="kpiWithdrawBadge">-- saques</span>
+      </div>
+      <div class="kpi-val skeleton" id="kpiBalance">R$ --</div>
+      <div class="kpi-sub" id="kpiBalanceSub">-- contas medidas ao vivo</div>
+    </div>
+
+    <div class="kpi" style="cursor:pointer" onclick="switchTabByName('spins')">
+      <div class="kpi-top">
+        <span class="kpi-label">Roletas &amp; Ciclos Hoje</span>
+        <span class="badge b-muted" id="kpiRoulBadge">--</span>
+      </div>
+      <div class="kpi-val skeleton" id="kpiRoulOk">--</div>
+      <div class="kpi-sub" id="kpiRoulSub">-- falhas · -- casas c/ token</div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-wrap">
+    <nav class="tabs" id="mainTabs">
+      <button class="tab active" data-tab="overview" onclick="switchTab('overview', this)">Visão Geral</button>
+      <button class="tab" data-tab="telemetry" onclick="switchTab('telemetry', this)">Saúde VM &amp; Frescor (SLA)</button>
+      <button class="tab" data-tab="quality" onclick="switchTab('quality', this)">Qualidade de Dados &amp; IA</button>
+      <button class="tab" data-tab="modules" onclick="switchTab('modules', this)">Central de Logs</button>
+      <button class="tab" data-tab="coupons" onclick="switchTab('coupons', this)">Cupons &amp; Resultados</button>
+      <button class="tab" data-tab="houses" onclick="switchTab('houses', this)">Casas &amp; Saldos</button>
+      <button class="tab" data-tab="bank" onclick="switchTab('bank', this)">Banco de Contas</button>
+      <button class="tab" data-tab="expired" onclick="switchTab('expired', this)">Expiradas &amp; WAF</button>
+      <button class="tab" data-tab="spins" onclick="switchTab('spins', this)">Roletas &amp; Check-in</button>
+      <button class="tab" data-tab="creds" onclick="switchTab('creds', this)">Credenciais</button>
+      <button class="tab" data-tab="orchestrator" onclick="switchTab('orchestrator', this)">Orquestrador VM</button>
     </nav>
-  </header>
+  </div>
 
-  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
-    <div id="errorBanner" class="hidden glass rounded-2xl p-3 border-rose-500/40 text-xs text-rose-200"></div>
-    <section id="view-resumo" class="space-y-4"></section>
-    <section id="view-casas" class="hidden space-y-3"></section>
-    <section id="view-contas" class="hidden space-y-3"></section>
-    <section id="view-cupons" class="hidden space-y-3"></section>
-    <section id="view-roletas" class="hidden space-y-3"></section>
-    <section id="view-infra" class="hidden space-y-4"></section>
-  </main>
-
-  <nav class="tab-bar">
-    <div class="grid grid-cols-6 gap-0.5 px-1.5 py-1.5 max-w-lg mx-auto">
-      <button data-tab="resumo" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🏠</span><span>Resumo</span></button>
-      <button data-tab="casas" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🏦</span><span>Casas</span></button>
-      <button data-tab="contas" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>👤</span><span>Contas</span></button>
-      <button data-tab="cupons" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🎟️</span><span>Cupons</span></button>
-      <button data-tab="roletas" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🎡</span><span>Roletas</span></button>
-      <button data-tab="infra" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>☁️</span><span>Azure</span></button>
+  <!-- TAB 1: VISÃO GERAL OPERACIONAL -->
+  <section id="tab-overview" class="panel active">
+    <!-- Status das Integrações -->
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">Status das Integrações Críticas &amp; Quality Gates</span>
+        <span class="mono" style="color:var(--muted)" id="ovTimestamp">--</span>
+      </div>
+      <div class="integ-grid" id="integrationsGrid">
+        <div class="integ-card"><span class="kpi-sub">Verificando integrações...</span></div>
+      </div>
     </div>
-  </nav>
 
-  <div id="toast" class="toast">Copiado!</div>
-
-  <script>
-    const WORKER_HEALTH = "https://betmon-keepalive.lantonny10.workers.dev/health";
-    const TABS = [
-      { id: "resumo", label: "Resumo" },
-      { id: "casas", label: "Casas" },
-      { id: "contas", label: "Contas" },
-      { id: "cupons", label: "Cupons" },
-      { id: "roletas", label: "Roletas" },
-      { id: "infra", label: "Infra & Azure" },
-    ];
-    let DATA = null;
-    let LIVE_WORKER = null;
-    let CURRENT_TAB = "resumo";
-    let ACC_FILTER = "";
-    let ACC_SORT = "brl";
-    let CPN_FILTER = "";
-    let CPN_ONLY_CODES = false;
-
-    const fmtBRL = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const fmtInt = v => Number(v || 0).toLocaleString("pt-BR");
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1600);
-    }
-
-    function copyText(txt) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => toast("Copiado: " + txt)).catch(() => toast(txt));
-      } else {
-        toast(txt);
-      }
-    }
-
-    function shortIso(iso) {
-      if (!iso) return "—";
-      try {
-        const d = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : iso + "Z");
-        if (isNaN(d.getTime())) return iso.slice(0, 16);
-        return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      } catch { return String(iso).slice(0, 16); }
-    }
-
-    function setTab(id) {
-      CURRENT_TAB = id;
-      for (const t of TABS) {
-        const sec = document.getElementById("view-" + t.id);
-        if (sec) sec.classList.toggle("hidden", t.id !== id);
-      }
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        const t = TABS.find(x => x.id === b.dataset.tab);
-        b.textContent = t ? t.label : b.dataset.tab;
-        const active = b.dataset.tab === id;
-        b.className = "nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition " +
-          (active ? "bg-emerald-500 text-slate-950" : "bg-slate-800/80 text-slate-300 hover:bg-slate-700");
-      });
-      document.querySelectorAll(".mob-btn").forEach(b => {
-        const active = b.dataset.tab === id;
-        b.className = "mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold transition " +
-          (active ? "text-emerald-300 bg-emerald-500/15" : "text-slate-400");
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderResumo() {
-      const d = DATA;
-      const tot = d.totals || {};
-      const goal = d.goal || {};
-      const cnt = d.counts || {};
-      const infra = d.infra || {};
-      const pct = Math.min(100, Number(goal.progress_pct || 0));
-      const falta = Math.max(0, Number(goal.min_withdraw_brl || 20) - Number(goal.max_account_brl || 0));
-      const top5 = (d.accounts || []).slice(0, 5);
-      const topHouses = (d.houses || []).slice(0, 6);
-      const wOk = LIVE_WORKER ? LIVE_WORKER.ok : (infra.worker_health && infra.worker_health.ok);
-      const wTs = LIVE_WORKER ? LIVE_WORKER.ts : (infra.worker_health && infra.worker_health.last_run_utc);
-
-      document.getElementById("view-resumo").innerHTML = `
-        <div class="glass rounded-2xl p-4 border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="text-xs leading-relaxed">
-            <span class="font-bold text-amber-300">Azure VM (${esc(infra.azure_vm_ip || "20.127.39.11")}): ${infra.azure_vm_online ? "ONLINE" : "OFFLINE"}</span>
-            <span class="text-slate-300"> — este painel agora roda <strong>100% grátis no GitHub Pages</strong>, sem depender da Azure.</span>
-          </div>
-          <button onclick="setTab('infra')" class="self-start sm:self-center shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold badge-warn">Ver diagnóstico</button>
+    <!-- Gráfico 24h + Comparativo entre Períodos -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Atividade Operacional (Últimas 24h · BRT)</span>
+          <span class="badge b-info" id="chart24hHoverBadge">Passe o cursor nas barras</span>
         </div>
+        <div class="svg-chart-box">
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--green)"></span>Roletas OK</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Cupons Avaliados</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--amber)"></span>Limites/Outros</span>
+          </div>
+          <div id="hourlySvgContainer" style="width:100%;height:175px"></div>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="glass rounded-2xl p-3.5">
-            <p class="text-[11px] text-slate-400 font-medium">Saldo Real (BRL)</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">${fmtBRL(tot.brl)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">${fmtInt(cnt.accounts_live)} ao vivo · ${fmtInt(cnt.houses_count)} casas</p>
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Comparativo entre Períodos (Hoje vs Ontem · BRT)</span>
+          <span class="badge b-muted" id="periodDatesBadge">-- vs --</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Indicador Operacional</th><th>Hoje</th><th>Ontem</th><th>Variação</th></tr></thead>
+            <tbody id="periodCompBody">
+              <tr><td colspan="4" style="color:var(--muted)">Carregando comparativo...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+          <span class="kpi-sub" id="latencyInlineSummary">Latência Pipeline: p50 -- ms · p90 -- ms</span>
+          <button class="chip" onclick="exportQualityCsv()">Exportar Auditoria CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linha do Tempo de Eventos & Histórico de Incidentes -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Linha do Tempo Operacional &amp; Autocura 24/7</span>
+          <div style="display:flex;gap:6px">
+            <button class="chip active-chip" id="tlBtnAll" onclick="setTimelineFilter('ALL')">Todos</button>
+            <button class="chip" id="tlBtnWarn" onclick="setTimelineFilter('INCIDENTS')">Incidentes</button>
           </div>
-          <div class="glass rounded-2xl p-3.5">
-            <p class="text-[11px] text-slate-400 font-medium">Bônus</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1">${fmtBRL(tot.bonus)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">Cashback: ${fmtBRL(tot.cashback)}</p>
-          </div>
-          <div class="glass rounded-2xl p-3.5">
-            <p class="text-[11px] text-slate-400 font-medium">Gemas</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">${fmtInt(tot.gemas)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">apostebr + vamoai + ox75</p>
-          </div>
-          <div class="glass rounded-2xl p-3.5">
-            <p class="text-[11px] text-slate-400 font-medium">Códigos Rastreados</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-purple-300 mt-1">${fmtInt(cnt.codes_cloud)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">Testados ciclo: ${fmtInt(cnt.tested_cloud)}</p>
+        </div>
+        <div class="kpi-sub" id="shSummary" style="margin-bottom:10px">Verificando Self-Healer...</div>
+        <div class="timeline-list" id="timelineList">
+          <div class="kpi-sub">Carregando eventos...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Saúde dos Serviços &amp; Timers Systemd (Tempo Real)</span>
+          <div style="display:flex;gap:6px">
+            <button class="chip active-chip" id="diagBtnSvcs" onclick="showDiagPane('svcs')">Alertas de serviços e timers (<span id="diagDownCount">0</span>)</button>
+            <button class="chip" id="diagBtnRoulettes" onclick="showDiagPane('roulettes')">Roletas (<span id="diagRouletteCount">0</span>)</button>
+            <button class="chip" id="diagBtnCoupons" onclick="showDiagPane('coupons')">Motivos API (<span id="diagCouponCount">0</span>)</button>
           </div>
         </div>
 
-        <div class="glass rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold">🎯 Meta de Saque Mínimo (${fmtBRL(goal.min_withdraw_brl || 20)})</h2>
-              <p class="text-xs text-slate-400">Maior conta: <strong class="text-emerald-300">${fmtBRL(goal.max_account_brl)}</strong> em <strong>${esc(goal.top_house)}</strong> · faltam ${fmtBRL(falta)}</p>
-            </div>
-            <span class="text-lg font-extrabold text-emerald-400">${pct.toFixed(0)}%</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-1">
-            ${top5.map((a, i) => `
-              <div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-2 flex sm:flex-col justify-between items-center sm:items-start gap-1">
-                <div class="min-w-0">
-                  <span class="text-[10px] text-slate-400">#${i + 1} · ${esc(a.d)}</span>
-                  <p class="text-[11px] font-mono text-slate-300 truncate">${esc(a.m)}</p>
-                </div>
-                <p class="text-sm font-extrabold text-emerald-400">${fmtBRL(a.brl)}</p>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="glass rounded-2xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold">🏆 Top Casas</h2>
-              <button onclick="setTab('casas')" class="text-[11px] text-sky-400 font-semibold">Ver todas →</button>
-            </div>
-            ${topHouses.map(h => {
-              const share = tot.brl ? (h.brl / tot.brl) * 100 : 0;
-              return `
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold">${esc(h.dominio)} <span class="text-[10px] text-slate-400">(${h.count})</span></span>
-                    <span class="font-bold text-emerald-300">${fmtBRL(h.brl)}</span>
-                  </div>
-                  <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${Math.max(2, share)}%"></div></div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-
-          <div class="glass rounded-2xl p-4 space-y-2.5">
-            <h2 class="text-sm font-bold">⚡ Automação Gratuita Ativa</h2>
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
-                <div><p class="font-semibold">betmon-cloud (GitHub Actions)</p><p class="text-[10px] text-slate-400">Último ciclo: ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}</p></div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-ok">GRÁTIS</span>
-              </div>
-              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
-                <div><p class="font-semibold">alegrabr-cloud (82 Casas)</p><p class="text-[10px] text-slate-400">Última varredura: ${shortIso(infra.github_actions?.alegrabr_last_utc)}</p></div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-ok">GRÁTIS</span>
-              </div>
-              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
-                <div><p class="font-semibold">Cloudflare Worker (/health)</p><p class="text-[10px] text-slate-400">Cron: ${shortIso(wTs)}</p></div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${wOk ? "badge-ok" : "badge-warn"}">${wOk ? "OK" : "OFF"}</span>
-              </div>
-              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
-                <div><p class="font-semibold">Azure VM (${esc(infra.azure_vm_ip)})</p><p class="text-[10px] text-slate-400">OpenAI API: ${esc(infra.azure_openai?.detail || "HTTP 401")}</p></div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${infra.azure_vm_online ? "badge-ok" : "badge-err"}">${infra.azure_vm_online ? "ON" : "OFFLINE"}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderCasas() {
-      const houses = DATA.houses || [];
-      const maxHouseBrl = Math.max(1, ...houses.map(h => Number(h.brl || 0)));
-      document.getElementById("view-casas").innerHTML = `
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Ranking por Casa (${houses.length})</h2>
-          <span class="text-[11px] text-slate-400">Total: ${fmtBRL(DATA.totals?.brl)}</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${houses.map(h => `
-            <div class="glass rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="font-bold text-sm truncate">${esc(h.dominio)}</p>
-                  <p class="text-[10px] text-slate-400">${esc(h.engine)} · ${h.count} conta(s) · média ${fmtBRL(h.avg_brl)}</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-sm font-extrabold text-emerald-400">${fmtBRL(h.brl)}</p>
-                  <p class="text-[10px] text-slate-400">maior ${fmtBRL(h.max_brl)}</p>
-                </div>
-              </div>
-              <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 rounded-full" style="width:${Math.max(1, (h.brl / maxHouseBrl) * 100)}%"></div></div>
-              <div class="flex items-center gap-3 text-[11px] text-slate-300">
-                <span>Bônus: <strong class="text-sky-300">${fmtBRL(h.bonus)}</strong></span>
-                <span>Gemas: <strong class="text-amber-300">${fmtInt(h.gemas)}</strong></span>
-                <button onclick="filterAccountsBy('${esc(h.dominio)}')" class="ml-auto text-[11px] font-semibold text-emerald-300">Ver contas →</button>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function filterAccountsBy(dom) {
-      ACC_FILTER = dom;
-      setTab("contas");
-      renderContas();
-    }
-
-    function renderContas() {
-      const q = ACC_FILTER.trim().toLowerCase();
-      let list = (DATA.accounts || []).filter(a => !q || a.d.includes(q) || a.m.toLowerCase().includes(q) || a.e.toLowerCase().includes(q));
-      list = [...list].sort((a, b) => {
-        if (ACC_SORT === "bon") return b.bon - a.bon || b.brl - a.brl;
-        if (ACC_SORT === "gem") return b.gem - a.gem || b.brl - a.brl;
-        return b.brl - a.brl || b.bon - a.bon;
-      });
-      const shown = list.slice(0, 120);
-      document.getElementById("view-contas").innerHTML = `
-        <div class="glass rounded-2xl p-3 flex flex-col sm:flex-row gap-2">
-          <input id="accSearch" value="${esc(ACC_FILTER)}" placeholder="Filtrar casa ou conta mascarada..." class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
-          <select id="accSort" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none">
-            <option value="brl" ${ACC_SORT === "brl" ? "selected" : ""}>Ordenar: Saldo BRL</option>
-            <option value="bon" ${ACC_SORT === "bon" ? "selected" : ""}>Ordenar: Bônus</option>
-            <option value="gem" ${ACC_SORT === "gem" ? "selected" : ""}>Ordenar: Gemas</option>
-          </select>
-        </div>
-        <p class="text-[11px] text-slate-400">Mostrando ${shown.length} de ${list.length} contas (100% mascaradas · zero PII).</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          ${shown.map(a => {
-            const p = Math.min(100, (a.brl / (DATA.goal?.min_withdraw_brl || 20)) * 100);
-            return `
-              <div class="glass rounded-xl p-3 space-y-1.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <p class="text-xs font-bold truncate">${esc(a.d)}</p>
-                    <p class="text-[10px] font-mono text-slate-400 truncate">${esc(a.m)}</p>
-                  </div>
-                  <p class="text-sm font-extrabold ${a.brl >= 5 ? "text-emerald-400" : "text-slate-200"}">${fmtBRL(a.brl)}</p>
-                </div>
-                <div class="h-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${p}%"></div></div>
-                <div class="flex items-center justify-between text-[10px] text-slate-400">
-                  <span>Bônus ${fmtBRL(a.bon)} · ${fmtInt(a.gem)} gem</span>
-                  <span class="${a.live ? "text-emerald-300" : "text-amber-300"}">${a.live ? "ao vivo" : "cache"}</span>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-      document.getElementById("accSearch").addEventListener("input", e => { ACC_FILTER = e.target.value; renderContas(); const i = document.getElementById("accSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
-      document.getElementById("accSort").addEventListener("change", e => { ACC_SORT = e.target.value; renderContas(); });
-    }
-
-    function renderCupons() {
-      const q = CPN_FILTER.trim().toLowerCase();
-      const list = (DATA.coupons || []).filter(c => {
-        if (CPN_ONLY_CODES && !(c.c && c.c.length)) return false;
-        if (!q) return true;
-        return (c.d || "").toLowerCase().includes(q) || (c.ch || "").toLowerCase().includes(q) || (c.c || []).join(" ").toLowerCase().includes(q) || (c.txt || "").toLowerCase().includes(q);
-      });
-      document.getElementById("view-cupons").innerHTML = `
-        <div class="glass rounded-2xl p-3 flex flex-col sm:flex-row gap-2 sm:items-center">
-          <input id="cpnSearch" value="${esc(CPN_FILTER)}" placeholder="Buscar código, casa ou canal..." class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
-          <label class="flex items-center gap-2 text-xs text-slate-300 px-1 shrink-0">
-            <input id="cpnOnly" type="checkbox" ${CPN_ONLY_CODES ? "checked" : ""} class="accent-emerald-500" /> Só com código
-          </label>
-        </div>
-        <p class="text-[11px] text-slate-400">${list.length} captura(s) · toque no código para copiar.</p>
-        <div class="space-y-2.5">
-          ${list.map(c => `
-            <div class="glass rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="font-bold text-slate-100 truncate">${esc(c.d || "—")}</span>
-                  ${c.r ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold badge-sky">ROLETA</span>` : ""}
-                </div>
-                <span class="text-slate-400 shrink-0">${esc(c.t)}</span>
-              </div>
-              ${(c.c && c.c.length) ? `<div class="flex flex-wrap gap-1.5">${c.c.map(code => `<button class="code-chip" onclick="copyText('${esc(code)}')">${esc(code)}</button>`).join("")}</div>` : ""}
-              <p class="text-[11px] text-slate-300 leading-relaxed">${esc(c.txt)}</p>
-              <p class="text-[10px] text-slate-500">${esc(c.ch)} · ${esc(c.cat)}</p>
-            </div>
-          `).join("")}
-        </div>
-      `;
-      document.getElementById("cpnSearch").addEventListener("input", e => { CPN_FILTER = e.target.value; renderCupons(); const i = document.getElementById("cpnSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
-      document.getElementById("cpnOnly").addEventListener("change", e => { CPN_ONLY_CODES = e.target.checked; renderCupons(); });
-    }
-
-    function renderRoletas() {
-      const r = DATA.roletas || {};
-      const res = r.results || [];
-      document.getElementById("view-roletas").innerHTML = `
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="glass rounded-2xl p-3"><p class="text-[10px] text-slate-400">Catálogo</p><p class="text-xl font-extrabold text-slate-100">${fmtInt(r.total_houses)}</p><p class="text-[10px] text-slate-400">casas</p></div>
-          <div class="glass rounded-2xl p-3"><p class="text-[10px] text-slate-400">Domínios</p><p class="text-xl font-extrabold text-sky-400">${fmtInt(r.domains_tested)}</p><p class="text-[10px] text-slate-400">testados</p></div>
-          <div class="glass rounded-2xl p-3"><p class="text-[10px] text-slate-400">APIs Ativas</p><p class="text-xl font-extrabold text-emerald-400">${fmtInt(r.apis_detected)}</p><p class="text-[10px] text-slate-400">detectadas</p></div>
-        </div>
-        <p class="text-[11px] text-slate-400">Fonte: <strong>alegrabr-cloud</strong> (GitHub Actions gratuito) · ${shortIso(r.executed_at_utc)}</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          ${res.map(x => `
-            <div class="glass rounded-xl p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-xs font-bold truncate">${esc(x.house)}</p>
-                <p class="text-[10px] text-slate-400 truncate">${esc(x.domain)}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${x.auth ? "badge-ok" : (x.detail.includes("CAPTCHA") ? "badge-warn" : "badge-sky")}">${esc(x.auth ? "AUTH OK" : (x.detail || "API"))}</span>
-            </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function renderInfra() {
-      const infra = DATA.infra || {};
-      const cycles = DATA.cycles || [];
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem("betmon_top10_v2") || "{}"); } catch {}
-      const top10 = DATA.top10 || [];
-      const doneCount = top10.filter(t => saved[t.id] !== undefined ? saved[t.id] : t.done).length;
-
-      document.getElementById("view-infra").innerHTML = `
-        <div class="glass rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold">Diagnóstico Azure vs. Stack Gratuita</h2>
-            <button onclick="probeWorkerLive()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 border border-sky-400/40 text-sky-300 active:scale-95">Checar Worker</button>
-          </div>
-          <div class="space-y-2 text-xs">
-            <div class="rounded-xl p-3 bg-rose-500/10 border border-rose-500/30 space-y-1">
-              <p class="font-bold text-rose-300">Azure VM ${esc(infra.azure_vm_ip)} — ${infra.azure_vm_online ? "ONLINE" : "OFFLINE (timeout)"}</p>
-              <p class="text-slate-300">Portas: 22=${infra.azure_vm_ports?.["22"] ? "ON" : "OFF"} · 8399=${infra.azure_vm_ports?.["8399"] ? "ON" : "OFF"} · 8430=${infra.azure_vm_ports?.["8430"] ? "ON" : "OFF"} · 8090=${infra.azure_vm_ports?.["8090"] ? "ON" : "OFF"}</p>
-              <p class="text-slate-300">Azure OpenAI API: <strong>${esc(infra.azure_openai?.detail || "HTTP 401")}</strong> — forte sinal de assinatura/crédito encerrado ou chave revogada.</p>
-            </div>
-            <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-              <p class="font-bold text-emerald-300">Nova hospedagem 100% Gratuita (sem Azure)</p>
-              <p class="text-slate-300">• <strong>Painel HTTPS 24/7:</strong> GitHub Pages (<code>betmon-iphone</code>) — ONLINE agora.</p>
-              <p class="text-slate-300">• <strong>Watcher + Cupons:</strong> <code>betmon-cloud</code> (GitHub Actions, grátis) — último ciclo ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}.</p>
-              <p class="text-slate-300">• <strong>Roletas 82 casas:</strong> <code>alegrabr-cloud</code> (GitHub Actions, grátis) — última execução ${shortIso(infra.github_actions?.alegrabr_last_utc)}.</p>
-              <p class="text-slate-300">• <strong>Cloudflare Worker:</strong> <code>/health</code> OK · <code>/coupons</code> ${esc(infra.worker_coupons_note || "HTTP 500")} (patch pronto em <code>cf-worker/worker.js</code>).</p>
-            </div>
-          </div>
-          <div id="liveProbeOut" class="text-[11px] text-slate-400"></div>
-        </div>
-
-        <div class="glass rounded-2xl p-4 space-y-2.5">
-          <h2 class="text-sm font-bold">Histórico de Ciclos (betmon-cloud)</h2>
-          <div class="overflow-x-auto no-scrollbar">
-            <table class="w-full text-left text-[11px]">
-              <thead class="text-slate-400 border-b border-slate-800">
-                <tr><th class="py-1.5 pr-2">Data/Hora</th><th class="py-1.5 px-2">Testados</th><th class="py-1.5 px-2">Aplic.</th><th class="py-1.5 px-2">Invál.</th><th class="py-1.5 pl-2">Depós.</th></tr>
-              </thead>
-              <tbody>
-                ${cycles.map(cy => `
-                  <tr class="border-b border-slate-800/60">
-                    <td class="py-1.5 pr-2 font-mono text-slate-300">${esc(cy.ts)}</td>
-                    <td class="py-1.5 px-2">${cy.tested}</td>
-                    <td class="py-1.5 px-2 text-emerald-400 font-bold">${cy.applied}</td>
-                    <td class="py-1.5 px-2 text-slate-400">${cy.invalid}</td>
-                    <td class="py-1.5 pl-2 text-amber-300">${cy.deposit}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
+        <div id="diagPaneSvcs">
+          <div class="table-wrap" style="max-height:315px;overflow-y:auto">
+            <table>
+              <thead><tr><th>Unidade Systemd</th><th>Tipo</th><th>Estado</th><th>Última Atualização</th><th>Logs</th></tr></thead>
+              <tbody id="diagSvcsBody"></tbody>
             </table>
           </div>
         </div>
 
-        <div class="glass rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">Checklist Top 10</h2>
-            <span class="text-[11px] font-bold text-emerald-300">${doneCount}/${top10.length}</span>
+        <div id="diagPaneRoulettes" style="display:none">
+          <div id="diagRoulChart" class="bar-chart"></div>
+          <div class="toolbar">
+            <input id="diagRoulSearch" placeholder="Filtrar casa ou roleta..." oninput="renderDiagRoulettes()" style="flex:1;min-width:160px">
+            <select id="diagRoulFilter" onchange="renderDiagRoulettes()">
+              <option value="all">Todos resultados</option>
+              <option value="OK">OK (Confirmada)</option>
+              <option value="LIMITE_JANELA">Limite de janela</option>
+              <option value="TOKEN_EXPIRADO">Token expirado</option>
+              <option value="SEM_ROLETA">Sem roleta</option>
+            </select>
           </div>
-          <div class="space-y-1.5">
-            ${top10.map(t => {
-              const checked = saved[t.id] !== undefined ? saved[t.id] : t.done;
-              return `
-                <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2 text-xs cursor-pointer">
-                  <input type="checkbox" class="t10-chk accent-emerald-500" data-id="${t.id}" ${checked ? "checked" : ""} />
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${t.prio === "P0" ? "badge-err" : (t.prio === "P1" ? "badge-warn" : "badge-sky")}">${esc(t.prio)}</span>
-                  <span class="${checked ? "line-through text-slate-500" : "text-slate-200"}">${esc(t.title)}</span>
-                </label>
-              `;
-            }).join("")}
+          <div class="table-wrap" style="max-height:220px;overflow-y:auto">
+            <table><thead><tr><th>Hora</th><th>Casa</th><th>Roleta</th><th>Status</th><th>R$</th><th>Detalhe</th></tr></thead><tbody id="diagRoulBody"></tbody></table>
           </div>
         </div>
+
+        <div id="diagPaneCoupons" style="display:none">
+          <div id="diagCoupChart" class="bar-chart"></div>
+          <div class="toolbar">
+            <input id="diagCoupSearch" placeholder="Filtrar código ou casa..." oninput="renderDiagCoupons()" style="flex:1;min-width:160px">
+            <select id="diagCoupFilter" onchange="renderDiagCoupons()">
+              <option value="all">Todos motivos</option>
+              <option value="APPLIED">APPLIED</option>
+              <option value="SO_DEPOSITO">SO_DEPOSITO</option>
+              <option value="INVALIDO">INVALIDO</option>
+              <option value="CAPTCHA">CAPTCHA</option>
+              <option value="HTTP_403_WAF">HTTP_403_WAF</option>
+              <option value="TOKEN_EXPIRADO">TOKEN_EXPIRADO</option>
+            </select>
+          </div>
+          <div class="table-wrap" style="max-height:220px;overflow-y:auto">
+            <table><thead><tr><th>Hora</th><th>Código</th><th>Casa</th><th>Classificação</th><th>Detalhe</th></tr></thead><tbody id="diagCoupBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 17 Módulos Pro Ativos na VM -->
+    <div class="card" aria-labelledby="modules-title">
+      <div class="card-hdr">
+        <span class="card-title" id="modules-title">Módulos Operacionais Instalados na VM (100% Cloud Native)</span>
+        <span class="badge b-ok" id="proModulesBadge">Carregando módulos...</span>
+      </div>
+      <div class="svc-grid" id="proModulesGrid"></div>
+    </div>
+
+    <!-- Últimos Ciclos + Ganhos Confirmados -->
+    <div class="grid-2">
+      <div class="card" aria-labelledby="cycles-title">
+        <div class="card-hdr"><span class="card-title" id="cycles-title">Últimos Ciclos do Motor de Automação</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Ciclo</th><th>Avaliados</th><th>Confirmados</th><th>Só Depósito</th><th>Inválidos</th></tr></thead><tbody id="cyclesBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card" aria-labelledby="wins-coupons-title">
+        <div class="card-hdr">
+          <span class="card-title" id="wins-card-title" aria-label="Extrato Líquido Confirmado do dia">Extrato Líquido Confirmado (/api/wins)</span>
+          <span class="card-subtitle" id="wins-coupons-title" style="font-size:0.8em;opacity:0.7;margin-left:8px">Aplicações via cupom, freespin, roleta e check-in</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="chip active-chip" data-wins-filter="all" onclick="setWinsFilter('all', this)">Todos</button>
+            <button class="chip" data-wins-filter="cupom" onclick="setWinsFilter('cupom', this)">Cupom</button>
+            <button class="chip" data-wins-filter="freespin" onclick="setWinsFilter('freespin', this)">FreeSpin</button>
+            <button class="chip" data-wins-filter="roleta" onclick="setWinsFilter('roleta', this)">Roleta</button>
+            <button class="chip" data-wins-filter="checkin" onclick="setWinsFilter('checkin', this)">Check-in</button>
+          </div>
+        </div>
+        <div class="kpi-sub" id="wins-kpi-bar" style="margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <span class="badge b-ok">Confirmados hoje: <span id="wins-today-count">--</span></span>
+          <span class="badge b-info">Confirmados 24h: <span id="wins-24h-count">--</span></span>
+          <span class="badge b-muted" id="wins-total-badge">Total: <span id="wins-total-count">--</span></span>
+        </div>
+        <div id="wins-empty-state" class="kpi-sub" style="padding:12px;color:var(--muted);text-align:center;display:none">
+          Sem confirmações nas últimas 24h. Motivos: <span id="wins-empty-reasons"></span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Hora</th><th>Casa</th><th>Código / Origem</th><th>Conta</th><th>Prêmio</th></tr></thead><tbody id="wins-preview-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SAÚDE DA VM & FRESCOR DOS DADOS (SLA) -->
+  <section id="tab-telemetry" class="panel">
+    <div class="grid-4">
+      <div class="kpi">
+        <div class="kpi-label">CPU &amp; Load Average</div>
+        <div class="kpi-val" id="vmCpuVal">--%</div>
+        <div class="kpi-sub" id="vmCpuSub">Load: -- / -- / --</div>
+        <div class="progress" id="vmCpuProg"><span id="vmCpuBar" style="width:0%"></span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Memória RAM</div>
+        <div class="kpi-val" id="vmRamVal">-- / -- MB</div>
+        <div class="kpi-sub" id="vmRamSub">Disponível: -- MB</div>
+        <div class="progress" id="vmRamProg"><span id="vmRamBar" style="width:0%"></span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Disco &amp; Inodes (/)</div>
+        <div class="kpi-val" id="vmDiskVal">--%</div>
+        <div class="kpi-sub" id="vmDiskSub">Livre: -- GB · Inodes: --%</div>
+        <div class="progress" id="vmDiskProg"><span id="vmDiskBar" style="width:0%"></span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Uptime &amp; Processos</div>
+        <div class="kpi-val" id="vmUptimeVal">--</div>
+        <div class="kpi-sub" id="vmProcSub">-- PIDs · 0 duplicados</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Frescor dos Dados &amp; Detecção de Dados Desatualizados (SLA)</span>
+          <span class="badge b-ok" id="staleSummaryBadge">--</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Base / Serviço</th><th>Arquivo</th><th>Última Atualização (BRT)</th><th>Idade</th><th>SLA</th><th>Status</th></tr></thead>
+            <tbody id="stalenessBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Top Processos por Memória RSS &amp; Higiene de Daemons</span>
+          <span class="badge b-info" id="dupProcBadge">Verificando...</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PID</th><th>RSS (MB)</th><th>Comando</th></tr></thead>
+            <tbody id="topProcsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Histórico de Incidentes &amp; Intervenções do Self-Healer</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Horário (BRT)</th><th>Origem / Unidade</th><th>Severidade</th><th>Evento</th><th>Resolução</th></tr></thead>
+          <tbody id="incidentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QUALIDADE DOS DADOS & MOTOR IA LITELLM -->
+  <section id="tab-quality" class="panel" aria-labelledby="quality-tab-title">
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title" id="quality-tab-title">Resumo de Qualidade de Dados &amp; Frescor</span>
+      </div>
+      <div class="kpi-sub" id="dqMetaSummary" style="margin-bottom:10px; display:flex; gap:12px; flex-wrap:wrap;">
+        <span class="badge b-muted">Qualidade: <span id="dqQualityStatus">--</span></span>
+        <span class="badge b-muted">Frescor: <span id="dqFreshnessStatus">--</span></span>
+        <span class="badge b-muted">Total Registros: <span id="dqTotalRecords">--</span></span>
+      </div>
+      <div class="grid-4">
+        <div class="kpi" style="cursor:pointer" onclick="filterDqTable('CONFIRMED')">
+          <div class="kpi-label">Confirmados (Sem Depósito)</div>
+          <div class="kpi-val" style="color:var(--green)" id="dqConfirmedVal">--</div>
+          <div class="kpi-sub">Aplicação real comprovada</div>
+        </div>
+        <div class="kpi" style="cursor:pointer" onclick="filterDqTable('AMBIGUOUS')">
+          <div class="kpi-label">Ambíguos (Não Contabilizados)</div>
+          <div class="kpi-val" style="color:var(--amber)" id="dqAmbiguousVal">--</div>
+          <div class="kpi-sub">Bloqueio WAF/CAPTCHA/Sessão</div>
+        </div>
+        <div class="kpi" style="cursor:pointer" onclick="filterDqTable('INVALID')">
+          <div class="kpi-label">Inválidos / Ruído OCR / Depósito</div>
+          <div class="kpi-val" style="color:var(--red)" id="dqInvalidVal">--</div>
+          <div class="kpi-sub">Filtrados da contagem</div>
+        </div>
+        <div class="kpi" style="cursor:pointer" onclick="filterDqTable('ALL')">
+          <div class="kpi-label">Duplicatas Eliminadas</div>
+          <div class="kpi-val" id="dqDupsVal">--</div>
+          <div class="kpi-sub" id="dqRawVsUniqueSub">de -- registros brutos</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-top:8px">
+          <div class="card-hdr">
+            <span class="card-title">Distribuição de Qualidade dos Dados (Clique para Filtrar)</span>
+            <button class="chip" onclick="exportQualityCsv()">Exportar CSV</button>
+          </div>
+          <div class="quality-seg" id="dqSegmentedBar"></div>
+          <div id="dqReasonsChart" class="bar-chart" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:8px">
+          <div class="card-hdr">
+            <span class="card-title">Telemetria do Motor IA Local (LiteLLM :4000 · Sem Segredos)</span>
+            <span class="badge b-muted" id="llmProxyBadge">Verificando...</span>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px">
+            <div class="integ-card">
+              <span class="kpi-label">Latência p50 / p95</span>
+              <b class="mono" style="font-size:15px" id="llmLatCard">-- / -- ms</b>
+              <span class="kpi-sub" id="llmPingSub">Ping /v1/models: -- ms</span>
+            </div>
+            <div class="integ-card">
+              <span class="kpi-label">Economia de Cache</span>
+              <b class="mono" style="font-size:15px" id="llmCacheCard">--% hits</b>
+              <span class="kpi-sub" id="llmSavedSub">~0 tokens poupados</span>
+            </div>
+            <div class="integ-card">
+              <span class="kpi-label">Validação JSON &amp; Fallback</span>
+              <b class="mono" style="font-size:15px" id="llmErrCard">0 erros JSON</b>
+              <span class="kpi-sub" id="llmFbSub">0 fallbacks · 0 timeouts</span>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:190px;overflow-y:auto">
+            <table>
+              <thead><tr><th>Hora</th><th>Modelo</th><th>Status</th><th>Latência</th><th>Tokens (In/Out)</th></tr></thead>
+              <tbody id="llmEventsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">Auditoria de Registros Deduplicados (Confirmados vs Ambíguos vs Inválidos)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="chip active-chip" data-dq-btn="ALL" onclick="filterDqTable('ALL')">Todos</button>
+          <button class="chip" data-dq-btn="CONFIRMED" onclick="filterDqTable('CONFIRMED')">Confirmados</button>
+          <button class="chip" data-dq-btn="AMBIGUOUS" onclick="filterDqTable('AMBIGUOUS')">Ambíguos</button>
+          <button class="chip" data-dq-btn="INVALID" onclick="filterDqTable('INVALID')">Inválidos</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="dqSearchInput" placeholder="Filtrar por código, domínio canônico, grupo ou motivo..." oninput="renderDqTable()" style="flex:1;min-width:220px">
+      </div>
+      <div class="table-wrap" style="max-height:420px;overflow-y:auto">
+        <table aria-label="Auditoria de Registros Deduplicados">
+          <thead><tr><th scope="col">Horário</th><th scope="col">Classificação</th><th scope="col">Domínio Canônico</th><th scope="col">Código(s)</th><th scope="col">Motivo Técnico</th><th scope="col">Ocorrências</th><th scope="col">Detalhe</th></tr></thead>
+          <tbody id="dqTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CENTRAL DE LOGS COM FILTROS -->
+  <section id="tab-modules" class="panel">
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">Central de Logs da VM (Stdout + Stderr com Filtros)</span>
+        <span class="mono" style="color:var(--muted)" id="logFileMtime">Última escrita: --</span>
+      </div>
+      <div class="toolbar">
+        <select id="logSvc" onchange="loadLogs()">
+          <option value="betmon-coupon-automation">betmon-coupon-automation</option>
+          <option value="betmon-watcher">betmon-watcher</option>
+          <option value="betmon-litellm">betmon-litellm</option>
+          <option value="betmon-self-healer">betmon-self-healer</option>
+          <option value="betmon-painel-dia">betmon-painel-dia</option>
+          <option value="betmon-quality-gates">betmon-quality-gates</option>
+          <option value="betmon-roulette">betmon-roulette</option>
+          <option value="betmon-checkin">betmon-checkin</option>
+          <option value="betmon-coupon-guesser">betmon-coupon-guesser</option>
+          <option value="spin-collector">spin-collector</option>
+          <option value="cross-apply">cross-apply</option>
+          <option value="token-healer">token-healer</option>
+          <option value="betmon-saldos">betmon-saldos</option>
+        </select>
+        <select id="logStream" onchange="loadLogs()">
+          <option value="both">Stdout + Stderr</option>
+          <option value="out">Apenas Stdout</option>
+          <option value="err">Apenas Stderr</option>
+        </select>
+        <select id="logLevel" onchange="loadLogs()">
+          <option value="ALL">Todas severidades</option>
+          <option value="ERROR">ERROR / Traceback</option>
+          <option value="WARN">WARN / Timeout / Cooldown</option>
+          <option value="INFO">INFO / OK / Ciclo</option>
+        </select>
+        <select id="logLines" onchange="loadLogs()">
+          <option value="80">80 linhas</option>
+          <option value="160" selected>160 linhas</option>
+          <option value="400">400 linhas</option>
+          <option value="900">900 linhas</option>
+        </select>
+        <input id="logFilter" placeholder="Pesquisar texto no log..." oninput="renderLogText()" style="flex:1;min-width:200px">
+        <button class="chip" onclick="setLogFilter('')">Limpar</button>
+        <button class="chip" onclick="copyCurrentLogs()">Copiar</button>
+        <button class="chip" onclick="downloadCurrentLogs()">Baixar .log</button>
+        <button class="primary chip" onclick="loadLogs()">Recarregar</button>
+      </div>
+      <pre class="logs" id="logBox">Selecione ou recarregue para inspecionar os logs...</pre>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Stream Auxiliar — Coupon Guesser</span></div>
+        <pre class="logs" id="guesserLiveBox" style="max-height:200px">Carregando...</pre>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Stream Auxiliar — Cross-Apply</span></div>
+        <pre class="logs" id="crossLiveBox" style="max-height:200px">Carregando...</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: CUPONS & RESULTADOS -->
+  <section id="tab-coupons" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Feed Deduplicado (/api/coupons)</span>
+          <span class="badge b-info" id="couponsDedupBadge">--</span>
+        </div>
+        <div class="table-wrap" style="max-height:520px;overflow-y:auto">
+          <table><thead><tr><th>Hora</th><th>Domínio / Canal</th><th>Códigos</th><th>Qualidade</th></tr></thead><tbody id="couponsBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Histórico Verificado de Aplicações (/api/wins)</span></div>
+        <div class="table-wrap" style="max-height:520px;overflow-y:auto">
+          <table><thead><tr><th>Hora</th><th>Casa</th><th>Código</th><th>Origem</th><th>Conta</th><th>Prêmio</th></tr></thead><tbody id="winsBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: CASAS & SALDOS -->
+  <section id="tab-houses" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Casas Mapeadas (/api/houses)</span>
+          <button class="chip" onclick="exportHousesCsv()">Exportar CSV</button>
+        </div>
+        <div class="toolbar">
+          <input id="houseSearch" placeholder="Buscar domínio ou engine..." oninput="renderHouses()" style="flex:1;min-width:180px">
+          <select id="houseFilter" onchange="renderHouses()">
+            <option value="all">Todos status</option>
+            <option value="OK">OK</option>
+            <option value="SALDO_FALHA">SALDO_FALHA</option>
+            <option value="CLOUDFLARE_WAF">WAF</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:540px;overflow-y:auto">
+          <table><thead><tr><th>Domínio</th><th>Engine</th><th>Status</th><th>Último OK</th></tr></thead><tbody id="housesBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">Saldos Medidas (/api/balances)</span>
+          <button class="chip" onclick="exportBalancesCsv()">Exportar CSV</button>
+        </div>
+        <div class="toolbar">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer">
+            <input type="checkbox" id="balancesOnlyWithdrawable" onchange="renderBalances()" style="width:auto;min-height:auto;accent-color:var(--accent)">
+            Apenas contas com valor mínimo de saque atingido
+          </label>
+        </div>
+        <div class="table-wrap" style="max-height:540px;overflow-y:auto">
+          <table><thead><tr><th>Casa</th><th>Conta</th><th>Saldo R$</th><th>Bônus</th></tr></thead><tbody id="balancesBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: BANCO DE CONTAS -->
+  <section id="tab-bank" class="panel">
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="kpi"><div class="kpi-label">Total no Banco</div><div class="kpi-val" id="bankTotalContas">--</div><div class="kpi-sub">contas catalogadas</div></div>
+      <div class="kpi"><div class="kpi-label">Medidas ao Vivo</div><div class="kpi-val" id="bankComMedicao">--</div><div class="kpi-sub">leitura confirmada</div></div>
+      <div class="kpi"><div class="kpi-label">Saldo &gt; R$ 0</div><div class="kpi-val" id="bankComSaldoGt0">--</div><div class="kpi-sub">contas positivas</div></div>
+      <div class="kpi"><div class="kpi-label">Aptas para Saque</div><div class="kpi-val" id="bankAptasSaque" style="color:var(--green)">--</div><div class="kpi-sub" id="bankTotalSaldo">R$ -- medidos</div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">Ranking de Contas &amp; Progresso de Saque</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge b-info" id="bankFilteredBadge">0 contas</span>
+          <button class="chip" onclick="exportBankCsv()">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="toolbar" id="bankFilterBar">
+        <button class="primary chip" data-bank-filter="all" onclick="setBankFilter('all', this)">Todas</button>
+        <button class="chip" data-bank-filter="withdrawable" onclick="setBankFilter('withdrawable', this)">Pode sacar</button>
+        <button class="chip" data-bank-filter="near" onclick="setBankFilter('near', this)">Quase lá (≥50%)</button>
+        <button class="chip" data-bank-filter="positive" onclick="setBankFilter('positive', this)">Saldo &gt; 0</button>
+        <button class="chip" data-bank-filter="measured" onclick="setBankFilter('measured', this)">Medidas</button>
+      </div>
+      <div class="toolbar">
+        <input id="bankSearch" placeholder="Filtrar casa, domínio, conta ou engine..." oninput="renderAccountBank()" style="flex:1;min-width:200px">
+        <input id="bankMinOverride" type="number" min="0" step="0.01" placeholder="Override saque mín. R$" oninput="renderAccountBank()" style="width:185px">
+      </div>
+      <div class="table-wrap" style="max-height:600px;overflow-y:auto">
+        <table>
+          <thead><tr><th>#</th><th>Domínio</th><th>Conta (Mascarada)</th><th>Engine</th><th>Saldo R$</th><th>Bônus R$</th><th>Saque Mín.</th><th>Status</th><th>Gemas</th><th>Sessão</th></tr></thead>
+          <tbody id="bankBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 8: EXPIRADAS & WAF -->
+  <section id="tab-expired" class="panel">
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">Casas com Sessão Expirada, Falha de Saldo ou WAF Cloudflare</span>
+        <span class="badge b-err" id="expiredCountBadge">0 detectadas</span>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Domínio</th><th>Engine</th><th>Status</th><th>Último OK</th></tr></thead><tbody id="expiredBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 9: ROLETAS & CHECK-IN -->
+  <section id="tab-spins" class="panel">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Scanner de Bônus &amp; Giros Pendentes (/api/hidden-spins)</span></div>
+      <div id="hiddenSpinsSummary" class="kpi-sub" style="margin-bottom:10px">Carregando...</div>
+      <div class="table-wrap" style="max-height:320px;overflow-y:auto">
+        <table><thead><tr><th>Conta</th><th>Engine</th><th>Saldo R$</th><th>Detalhe Detectado</th></tr></thead><tbody id="hiddenSpinsBody"></tbody></table>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Log Recente — Roletas Diárias</span><button class="chip" onclick="loadExtraLog('betmon-roulette','rouletteLogBox')">Atualizar</button></div>
+        <pre class="logs" id="rouletteLogBox" style="max-height:280px">Carregando...</pre>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Log Recente — Check-in Diário</span><button class="chip" onclick="loadExtraLog('betmon-checkin','checkinLogBox')">Atualizar</button></div>
+        <pre class="logs" id="checkinLogBox" style="max-height:280px">Carregando...</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 10: CREDENCIAIS (MASCARADAS) -->
+  <section id="tab-creds" class="panel">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Inventário de Credenciais &amp; Sessões Configuradas (Sem Segredos Expostos)</span></div>
+      <div id="credsBox" class="mono" style="white-space:pre-wrap;color:var(--muted)">Carregando...</div>
+    </div>
+  </section>
+
+  <!-- TAB 11: ORQUESTRADOR VM -->
+  <section id="tab-orchestrator" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Console de Consulta do Orquestrador VM</span></div>
+        <pre class="logs" id="orchChatBox" style="max-height:340px;min-height:200px;margin-bottom:10px">Console conectado à VM Azure. Consulte o status operacional.</pre>
+        <div class="toolbar" style="margin-bottom:0">
+          <input id="orchInput" placeholder="Consultar status do orquestrador..." style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')sendOrch()">
+          <button class="primary" onclick="sendOrch()">Consultar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Resumo Vivo de Serviços &amp; /goals</span></div>
+        <pre class="logs" id="orchWatchBox" style="max-height:400px">Carregando...</pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Raycast / Linear Global Search & Command Palette -->
+<div class="modal-backdrop" id="cmdBackdrop" onclick="if(event.target===this)closeCmdPalette()">
+  <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Busca Global">
+    <div class="cmd-input-wrap">
+      <span class="mono" style="color:var(--accent);font-weight:800">&gt;_</span>
+      <input id="cmdSearchInput" placeholder="Buscar serviço, casa, código de cupom, incidente ou ação..." oninput="renderCmdResults()" onkeydown="handleCmdKey(event)">
+      <span class="kbd" onclick="closeCmdPalette()" style="cursor:pointer">ESC</span>
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* Theme setup (Dark / Light persistent, defaults to Dark) */
+(function initTheme() {
+  const saved = localStorage.getItem("betmon_theme") || "dark";
+  document.documentElement.setAttribute("data-theme", saved);
+  window.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("themeBtn");
+    if (btn) btn.textContent = saved === "dark" ? "Modo Claro" : "Modo Escuro";
+  });
+})();
+
+const urlK = (new URLSearchParams(location.search).get("k") || "").trim();
+if (urlK) {
+  try { sessionStorage.setItem("betmon_panel_token", urlK); } catch {}
+  try { localStorage.removeItem("betmon_panel_token"); } catch {}
+  // NAO definir cookie aqui - o backend ja define HttpOnly cookie via Set-Cookie
+  history.replaceState(null, "", location.pathname + location.hash);
+}
+let K = urlK || (() => { try { return sessionStorage.getItem("betmon_panel_token") || ""; } catch { return ""; } })();
+
+let paused = false, countdown = 15, refreshing = false, authRejected = false;
+let rawLogs = "", housesData = [], balancesData = [], accountBankData = [], accountBankMeta = null, bankFilter = "all";
+let diagCache = {}, proCache = {}, lastSnapshotReport = {};
+let dqItemsCache = [], dqFilterTier = "ALL", timelineFilter = "ALL";
+let cmdIndex = [], cmdSelectedIdx = 0;
+
+const API_ORIGIN = "";
+const API_FALLBACK_ORIGIN = location.hostname.includes("davilima0987")
+  ? "https://betmon-keepalive.lantonny10.workers.dev"
+  : (location.hostname.includes("lantonny10") ? "https://betmon-keepalive.davilima0987.workers.dev" : "");
+
+function apiUrl(path, originOverride) {
+  const base = originOverride !== undefined ? originOverride : API_ORIGIN;
+  return path.startsWith("http") ? path : `${base}${path}`;
+}
+
+function apiFetchOpts() {
+  const headers = K ? { "Authorization": "Bearer " + K, "X-Betmon-Key": K } : {};
+  return { cache: "no-store", credentials: "same-origin", headers, signal: AbortSignal.timeout(25000) };
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function maskEmail(s) {
+  return String(s || "")
+    .replace(/([A-Za-z0-9._%+-]{2})[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+)/g, "$1***$2")
+    .replace(/\b(\d{3})\d{6}(\d{2})\b/g, "$1******$2");
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("skeleton");
+  const s = String(val ?? "--");
+  if (el.textContent !== s) el.textContent = s;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => { t.style.display = "none"; }, 3000);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", cur);
+  localStorage.setItem("betmon_theme", cur);
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = cur === "dark" ? "Modo Claro" : "Modo Escuro";
+}
+
+function changeToken() {
+  const t = prompt("Informe o PANEL_TOKEN (vazio para limpar):", "");
+  if (t === null) return;
+  K = t.trim();
+  try {
+    if (K) sessionStorage.setItem("betmon_panel_token", K);
+    else sessionStorage.removeItem("betmon_panel_token");
+    localStorage.removeItem("betmon_panel_token");
+  } catch {}
+  if (!K) {
+    location.href = "/dashboard";
+    return;
+  }
+  authRejected = false;
+  refreshAll();
+}
+
+function markAuthRejected() {
+  authRejected = true;
+  const dot = document.getElementById("healthDot");
+  if (dot) dot.className = "dot err";
+  setText("lastSync", "Autenticação recusada (HTTP 401) — clique em Token para autenticar");
+  setText("timerPill", "HTTP 401");
+}
+
+const IS_STATIC_HOST = location.hostname.endsWith("github.io") || location.hostname.endsWith("pages.dev") || location.protocol === "file:";
+
+async function _fetchStaticApi(path) {
+  const u = new URL(path, location.href);
+  const p = u.pathname.replace(/^.*\/api\//, "");
+  if (p === "orchestrator") {
+    const q = (u.searchParams.get("msg") || u.searchParams.get("message") || "").trim();
+    const brl = Number(accountBankMeta?.totais?.saldo_brl ?? accountBankMeta?.totais?.brl ?? 0).toFixed(2);
+    const bon = Number(accountBankMeta?.totais?.bonus_brl ?? 0).toFixed(2);
+    const comb = (Number(brl) + Number(bon)).toFixed(2);
+    const nC = accountBankMeta?.com_medicao ?? accountBankData.length;
+    const top = accountBankData[0] || {};
+    const ans = `${q ? "Consulta: '" + q.slice(0, 120) + "'\n\n" : ""}Central Operacional BetMonitor (100% Gratuito · GitHub Pages + Actions): Saldo Real Medido = R$ ${brl} BRL + R$ ${bon} Bônus (R$ ${comb} combinado) em ${nC} contas ao vivo. Maior conta: ${top.dominio || "bingu.bet"} (${top.conta || "—"}) com R$ ${Number(top.saldo_brl ?? top.brl ?? 0).toFixed(2)} (meta R$ 20,00). VegasClub (Laravel CSRF, 2 contas) e betmon-cloud (ALLOW_AUTO_REDEEM=1 a cada 30m) ativos.`;
+    return { ok: true, status: "OK", reply: ans, answer: ans };
+  }
+  if (p === "logs") {
+    const svc = (u.searchParams.get("service") || "betmon").replace(/\.service$|\.timer$/g, "").replace(/[^a-zA-Z0-9_.-]/g, "");
+    const lvl = (u.searchParams.get("level") || "ALL").toUpperCase();
+    let r = await fetch(`./api/logs_${svc}.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) r = await fetch(`./api/logs.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const j = await r.json();
+    if (lvl && lvl !== "ALL" && typeof j.logs === "string") {
+      j.logs = j.logs.split("\n").filter(ln => ln.toUpperCase().includes(lvl)).join("\n") || `[sem linhas com nível ${lvl}]`;
+    }
+    return j;
+  }
+  const cleanName = p.replace(/[^a-zA-Z0-9_.-]/g, "");
+  const r = await fetch(`./api/${cleanName}.json?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function _fetchJsonOnce(path) {
+  if (IS_STATIC_HOST && path.includes("/api/")) {
+    authRejected = false;
+    return _fetchStaticApi(path);
+  }
+  let r;
+  try {
+    r = await fetch(apiUrl(path), apiFetchOpts());
+  } catch (err) {
+    if (!path.startsWith("http") && API_FALLBACK_ORIGIN && (location.hostname.includes("davilima0987") || location.hostname.includes("lantonny10"))) {
+      const r2 = await fetch(apiUrl(path, API_FALLBACK_ORIGIN), apiFetchOpts());
+      if (r2.status === 401) { markAuthRejected(); throw new Error("HTTP 401"); }
+      if (r2.ok) { authRejected = false; return r2.json(); }
+      throw new Error(`HTTP ${r2.status}`);
+    }
+    throw err;
+  }
+  if (r.status === 401) { markAuthRejected(); throw new Error("HTTP 401"); }
+  if ((r.status === 404 || r.status >= 502) && !path.startsWith("http") && API_FALLBACK_ORIGIN && (location.hostname.includes("davilima0987") || location.hostname.includes("lantonny10"))) {
+    try {
+      const r2 = await fetch(apiUrl(path, API_FALLBACK_ORIGIN), apiFetchOpts());
+      if (r2.status === 401) { markAuthRejected(); throw new Error("HTTP 401"); }
+      if (r2.ok) { authRejected = false; return r2.json(); }
+    } catch (e2) {
+      if (e2.message === "HTTP 401") throw e2;
+    }
+  }
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  authRejected = false;
+  return r.json();
+}
+
+async function getJson(path) {
+  try {
+    return await _fetchJsonOnce(path);
+  } catch (err) {
+    const msg = String(err?.message || err || "");
+    const name = String(err?.name || "");
+    const isTransient = name === "TimeoutError" || name === "AbortError" || msg.includes("timed out") || msg.includes("HTTP 502") || msg.includes("HTTP 504");
+    if (!isTransient || msg === "HTTP 401") throw err;
+    await new Promise(res => setTimeout(res, 400));
+    return await _fetchJsonOnce(path);
+  }
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  else document.querySelector(`.tab[data-tab="${name}"]`)?.classList.add("active");
+  document.getElementById("tab-" + name)?.classList.add("active");
+  if (name === "modules" && !rawLogs) loadLogs();
+  if (name === "spins") {
+    loadExtraLog("betmon-roulette", "rouletteLogBox");
+    loadExtraLog("betmon-checkin", "checkinLogBox");
+  }
+  if (name === "coupons") renderWinsFull(winsDataCache);
+}
+function switchTabByName(name) { switchTab(name, null); }
+
+function openSvcLog(svc) {
+  const sel = document.getElementById("logSvc");
+  const clean = String(svc || "").replace(/\.timer$/, "").replace(/\.service$/, "");
+  if (sel) {
+    if (![...sel.options].some(o => o.value === clean)) sel.add(new Option(clean, clean));
+    sel.value = clean;
+  }
+  switchTabByName("modules");
+  loadLogs();
+}
+
+function togglePause() {
+  paused = !paused;
+  setText("pauseBtn", paused ? "Retomar" : "Pausar");
+  setText("timerPill", paused ? "Pausado" : `Sync ${countdown}s`);
+}
+
+async function manualRefresh() {
+  if (refreshing) return;
+  countdown = 15;
+  refreshing = true;
+  try { await refreshAll(); showToast("Telemetria sincronizada"); }
+  finally { refreshing = false; }
+}
+
+/* Interactive 24h SVG Chart */
+function renderHourlySvg(hourly) {
+  const box = document.getElementById("hourlySvgContainer");
+  if (!box) return;
+  if (!Array.isArray(hourly) || !hourly.length) {
+    box.innerHTML = `<div class="kpi-sub" style="padding:24px 0">Sem série horária disponível.</div>`;
+    return;
+  }
+  const W = 620, H = 165, padB = 26, padT = 10;
+  const maxVal = Math.max(1, ...hourly.map(h => (h.roulettes_ok || 0) + (h.roulettes_other || 0) + (h.coupons_seen || 0)));
+  const step = W / hourly.length;
+  const bw = Math.max(6, step - 6);
+
+  const bars = hourly.map((h, i) => {
+    const x = i * step + 3;
+    const okH = Math.round(((h.roulettes_ok || 0) / maxVal) * (H - padB - padT));
+    const othH = Math.round(((h.roulettes_other || 0) / maxVal) * (H - padB - padT));
+    const cpH = Math.round(((h.coupons_seen || 0) / maxVal) * (H - padB - padT));
+    const yOk = H - padB - okH;
+    const yOth = yOk - othH;
+    const yCp = yOth - cpH;
+    const lbl = String(h.hour || "").split(" ")[1] || "";
+    const tip = `${h.hour}: ${h.roulettes_ok || 0} roletas OK · ${h.coupons_seen || 0} cupons · ${h.coupons_confirmed || 0} confirmados`;
+    return `
+      <g style="cursor:pointer" onmouseenter="document.getElementById('chart24hHoverBadge').textContent='${esc(tip)}'">
+        <rect x="${x.toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${H - padB - padT}" fill="transparent"></rect>
+        ${okH > 0 ? `<rect x="${x.toFixed(1)}" y="${yOk}" width="${bw.toFixed(1)}" height="${okH}" rx="2" fill="var(--green)"></rect>` : ""}
+        ${othH > 0 ? `<rect x="${x.toFixed(1)}" y="${yOth}" width="${bw.toFixed(1)}" height="${othH}" rx="2" fill="var(--amber)" opacity="0.75"></rect>` : ""}
+        ${cpH > 0 ? `<rect x="${x.toFixed(1)}" y="${Math.max(padT, yCp)}" width="${bw.toFixed(1)}" height="${cpH}" rx="2" fill="var(--accent)"></rect>` : ""}
+        ${i % 3 === 0 ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">${esc(lbl)}</text>` : ""}
+      </g>`;
+  }).join("");
+
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+    <line x1="0" y1="${H - padB}" x2="${W}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="1"/>
+    ${bars}
+  </svg>`;
+}
+
+/* Logs Explorer */
+async function loadLogs() {
+  const svc = document.getElementById("logSvc")?.value || "betmon-coupon-automation";
+  const n = document.getElementById("logLines")?.value || "160";
+  const stream = document.getElementById("logStream")?.value || "both";
+  const level = document.getElementById("logLevel")?.value || "ALL";
+  try {
+    const d = await getJson(`/api/logs?service=${encodeURIComponent(svc)}&n=${n}&stream=${stream}&level=${level}`);
+    rawLogs = d.logs || "(sem linhas para este filtro)";
+    setText("logFileMtime", `Última escrita: ${d.last_updated_brt || "--"} · ${d.count || 0} linhas`);
+    if (Array.isArray(d.available_services) && d.available_services.length) {
+      const sel = document.getElementById("logSvc");
+      const existing = new Set([...sel.options].map(o => o.value));
+      d.available_services.forEach(s => { if (!existing.has(s)) sel.add(new Option(s, s)); });
+    }
+    renderLogText();
+  } catch (e) {
+    setText("logBox", "Erro ao carregar log: " + e.message);
+  }
+}
+
+async function loadExtraLog(svc, boxId) {
+  try {
+    const d = await getJson(`/api/logs?service=${encodeURIComponent(svc)}&n=35&stream=out`);
+    setText(boxId, d.logs || "(sem linhas)");
+  } catch (e) {
+    setText(boxId, "Erro: " + e.message);
+  }
+}
+
+function setLogFilter(val) {
+  const el = document.getElementById("logFilter");
+  if (el) el.value = val;
+  renderLogText();
+}
+
+function renderLogText() {
+  const q = (document.getElementById("logFilter")?.value || "").trim().toLowerCase();
+  const box = document.getElementById("logBox");
+  if (!box) return;
+  const lines = q ? rawLogs.split("\n").filter(l => l.toLowerCase().includes(q)) : rawLogs.split("\n");
+  box.textContent = lines.join("\n") || "(nenhuma linha corresponde ao filtro)";
+}
+
+function copyCurrentLogs() {
+  const txt = document.getElementById("logBox")?.textContent || "";
+  navigator.clipboard?.writeText(txt);
+  showToast("Log copiado para a área de transferência");
+}
+
+function downloadCurrentLogs() {
+  const svc = document.getElementById("logSvc")?.value || "betmon";
+  const txt = document.getElementById("logBox")?.textContent || "";
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${svc}_${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.log`;
+  a.click();
+}
+
+/* Data Quality Table & Filtering */
+function filterDqTable(tier) {
+  dqFilterTier = tier;
+  document.querySelectorAll("[data-dq-btn]").forEach(b => {
+    b.classList.toggle("active-chip", b.getAttribute("data-dq-btn") === tier);
+  });
+  switchTabByName("quality");
+  renderDqTable();
+}
+
+function renderDqTable() {
+  const tbody = document.getElementById("dqTableBody");
+  if (!tbody) return;
+  const q = (document.getElementById("dqSearchInput")?.value || "").trim().toLowerCase();
+  const rows = dqItemsCache.filter(it => {
+    if (dqFilterTier !== "ALL" && it.tier !== dqFilterTier) return false;
+    if (q) {
+      const hay = `${it.canonical_domain} ${it.primary_code} ${(it.valid_codes||[]).join(" ")} ${it.reason} ${it.chat} ${it.detail}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  tbody.innerHTML = rows.slice(0, 100).map(it => {
+    const cls = it.tier === "CONFIRMED" ? "b-ok" : (it.tier === "AMBIGUOUS" ? "b-warn" : "b-err");
+    const codes = (it.valid_codes && it.valid_codes.length ? it.valid_codes : [it.primary_code || "-"]).join(", ");
+    return `<tr>
+      <td class="mono">${esc(String(it.ts || "-").slice(0, 19))}</td>
+      <td><span class="badge ${cls}">${esc(it.tier)}</span></td>
+      <td class="mono"><b>${esc(it.canonical_domain || it.raw_domain || "-")}</b></td>
+      <td class="mono">${esc(codes)}</td>
+      <td class="mono">${esc(it.reason)}</td>
+      <td class="mono">${esc(it.occurrences || 1)}x</td>
+      <td style="font-size:11.5px;color:var(--muted)">${esc((it.detail || it.chat || "").slice(0, 95))}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" style="color:var(--muted)">Nenhum registro para o filtro selecionado.</td></tr>`;
+}
+
+/* Timeline Filter */
+function setTimelineFilter(mode) {
+  timelineFilter = mode;
+  document.getElementById("tlBtnAll")?.classList.toggle("active-chip", mode === "ALL");
+  document.getElementById("tlBtnWarn")?.classList.toggle("active-chip", mode === "INCIDENTS");
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const box = document.getElementById("timelineList");
+  if (!box) return;
+  const itl = diagCache.incident_timeline || {};
+  const list = timelineFilter === "INCIDENTS" ? (itl.incidents || []) : (itl.timeline || []);
+  box.innerHTML = list.length ? list.map(ev => {
+    const cls = ev.severity === "ERROR" ? "b-err" : (ev.severity === "WARN" ? "b-warn" : "b-ok");
+    return `<div class="tl-item">
+      <span class="tl-time">${esc(ev.ts_brt || "--")}</span>
+      <div>
+        <div class="tl-title">${esc(ev.title || "-")}</div>
+        <div class="tl-det">${esc(ev.detail || "")}</div>
+      </div>
+      <span class="badge ${cls}">${esc(ev.severity || "INFO")}</span>
+    </div>`;
+  }).join("") : `<div class="kpi-sub">Nenhum incidente ativo registrado na janela atual.</div>`;
+}
+
+/* Diagnostics Panes */
+function showDiagPane(pane) {
+  document.getElementById("diagPaneSvcs").style.display = pane === "svcs" ? "block" : "none";
+  document.getElementById("diagPaneRoulettes").style.display = pane === "roulettes" ? "block" : "none";
+  document.getElementById("diagPaneCoupons").style.display = pane === "coupons" ? "block" : "none";
+  document.getElementById("diagBtnSvcs")?.classList.toggle("active-chip", pane === "svcs");
+  document.getElementById("diagBtnRoulettes")?.classList.toggle("active-chip", pane === "roulettes");
+  document.getElementById("diagBtnCoupons")?.classList.toggle("active-chip", pane === "coupons");
+}
+
+function renderBarChart(elId, summaryObj, onPickFn) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const entries = Object.entries(summaryObj || {}).filter(([,v]) => Number(v) > 0).sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((s, [, v]) => s + Number(v || 0), 0) || 1;
+  el.innerHTML = entries.slice(0, 8).map(([k, v]) => {
+    const pct = Math.max(3, Math.round((Number(v) / total) * 100));
+    const cls = (k.includes("403") || k.includes("EXPIR") || k.includes("FALHA") || k.includes("INVALID")) ? "err" : ((k === "OK" || k === "APPLIED" || k === "CONFIRMED") ? "" : "warn");
+    const clickAttr = onPickFn ? `onclick="${onPickFn}('${esc(k)}')"` : "";
+    return `<div class="bar-row" ${clickAttr}><span class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span class="mono" style="text-align:right;font-weight:700">${v}</span></div>`;
+  }).join("") || `<div class="kpi-sub">Sem eventos registrados neste período.</div>`;
+}
+
+function pickRoulFilter(k) {
+  const sel = document.getElementById("diagRoulFilter");
+  if (sel) {
+    if (![...sel.options].some(o => o.value === k)) sel.add(new Option(k, k));
+    sel.value = k;
+  }
+  renderDiagRoulettes();
+}
+function pickCoupFilter(k) {
+  const sel = document.getElementById("diagCoupFilter");
+  if (sel) {
+    if (![...sel.options].some(o => o.value === k)) sel.add(new Option(k, k));
+    sel.value = k;
+  }
+  renderDiagCoupons();
+}
+
+function renderDiagRoulettes() {
+  const q = (document.getElementById("diagRoulSearch")?.value || "").toLowerCase().trim();
+  const f = document.getElementById("diagRoulFilter")?.value || "all";
+  const items = (diagCache.roulettes && diagCache.roulettes.items) || [];
+  const rows = items.filter(it => {
+    if (q && !(it.house || "").toLowerCase().includes(q) && !(it.roleta || "").toLowerCase().includes(q)) return false;
+    if (f !== "all" && it.result !== f) return false;
+    return true;
+  });
+  document.getElementById("diagRoulBody").innerHTML = rows.slice(0, 80).map(it => {
+    const cls = it.result === "OK" ? "b-ok" : (it.result === "FALHA" || it.result === "TOKEN_EXPIRADO" ? "b-err" : "b-warn");
+    return `<tr><td class="mono">${esc(it.ts)}</td><td class="mono">${esc(it.house)}</td><td>${esc(it.roleta)}</td><td><span class="badge ${cls}">${esc(it.result)}</span></td><td class="mono">${Number(it.won || 0).toFixed(2)}</td><td style="font-size:11px;color:var(--muted)">${esc(it.detail || "")}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" style="color:var(--muted)">Nenhum registro para este filtro.</td></tr>`;
+}
+
+function renderDiagCoupons() {
+  const q = (document.getElementById("diagCoupSearch")?.value || "").toLowerCase().trim();
+  const f = document.getElementById("diagCoupFilter")?.value || "all";
+  const items = (diagCache.coupons && diagCache.coupons.items) || [];
+  const rows = items.filter(it => {
+    if (q && !(it.code || "").toLowerCase().includes(q) && !(it.house || "").toLowerCase().includes(q)) return false;
+    if (f !== "all" && it.reason !== f) return false;
+    return true;
+  });
+  document.getElementById("diagCoupBody").innerHTML = rows.slice(0, 80).map(it => {
+    const cls = it.reason === "APPLIED" ? "b-ok" : (it.reason === "HTTP_403_WAF" || it.reason === "TOKEN_EXPIRADO" || it.reason === "INVALIDO" ? "b-err" : "b-warn");
+    return `<tr><td class="mono">${esc(it.ts)}</td><td class="mono"><b>${esc(it.code)}</b></td><td class="mono">${esc(it.house)}</td><td><span class="badge ${cls}">${esc(it.reason)}</span></td><td style="font-size:11px;color:var(--muted)">${esc(it.detail || "")}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma tentativa com esse filtro.</td></tr>`;
+}
+
+/* Houses, Balances & Account Bank */
+function renderHouses() {
+  const q = (document.getElementById("houseSearch")?.value || "").trim().toLowerCase();
+  const f = document.getElementById("houseFilter")?.value || "all";
+  const rows = housesData.filter(h => {
+    const dom = String(h.domain || h.house || "").toLowerCase();
+    const eng = String(h.engine || "").toLowerCase();
+    const st = String(h.last_status || h.status || "");
+    if (q && !dom.includes(q) && !eng.includes(q)) return false;
+    if (f !== "all" && st !== f) return false;
+    return true;
+  }).slice(0, 220);
+  document.getElementById("housesBody").innerHTML = rows.map(h => {
+    const rawSt = h.last_status || h.status || "-";
+    const st = rawSt === "sem_exp" && h.token ? "OK (sessão opaca)" : rawSt;
+    const cls = (rawSt === "OK" || (rawSt === "sem_exp" && h.token)) ? "b-ok" : (rawSt.includes("WAF") ? "b-warn" : "b-info");
+    return `<tr><td class="mono">${esc(h.domain || h.house)}</td><td>${esc(h.engine || "-")}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td class="mono">${esc(h.last_ok || "-")}</td></tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhuma casa encontrada.</td></tr>`;
+}
+
+function getBankOverride() {
+  const raw = String(document.getElementById("bankMinOverride")?.value || "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+function normalizeBankRow(c, idx) {
+  const dominio = c.dominio || c.house || c.domain || "-";
+  const conta = maskEmail(c.conta || c.account || "-");
+  const semMedicao = Boolean(c.sem_medicao);
+  const saldo = Number(c.saldo_brl ?? c.brl ?? c.balance ?? 0);
+  const bonus = Number(c.bonus_brl ?? c.bonus ?? 0);
+  const saqueMin = Number(c.saque_minimo_brl ?? c.min_saque_brl ?? c.min_withdraw ?? 0);
+  return {
+    _rank: c.rank ?? c.ranking ?? (idx + 1),
+    dominio,
+    conta,
+    engine: c.engine || "-",
+    saldo_brl: Number.isFinite(saldo) ? saldo : 0,
+    bonus_brl: Number.isFinite(bonus) ? bonus : 0,
+    saque_minimo_brl: Number.isFinite(saqueMin) ? saqueMin : 0,
+    pode_sacar: Boolean(c.pode_sacar),
+    sem_medicao: semMedicao,
+    gemas: c.gemas ?? c.gems ?? 0,
+    sessao: c.sessao ?? c.session ?? c.auth_status ?? (c.tem_token === true ? "OK" : (c.tem_token === false ? "Sem token" : "-")),
+  };
+}
+
+function evalBankWithdraw(row, overrideMin) {
+  const minReq = overrideMin !== null ? overrideMin : row.saque_minimo_brl;
+  if (row.sem_medicao) return { measured: false, minReq, podeSacar: false, pct: 0, falta: minReq };
+  const podeSacar = overrideMin !== null ? row.saldo_brl >= minReq : (row.pode_sacar === true || (minReq > 0 && row.saldo_brl >= minReq));
+  const pct = minReq > 0 ? Math.min(100, (row.saldo_brl / minReq) * 100) : (podeSacar ? 100 : 0);
+  const falta = Math.max(0, minReq - row.saldo_brl);
+  return { measured: true, minReq, podeSacar, pct, falta };
+}
+
+function getFilteredBankRows() {
+  const q = (document.getElementById("bankSearch")?.value || "").trim().toLowerCase();
+  const overrideMin = getBankOverride();
+  const filtered = accountBankData.filter(row => {
+    const st = evalBankWithdraw(row, overrideMin);
+    if (bankFilter === "withdrawable" && !st.podeSacar) return false;
+    if (bankFilter === "near" && (!st.measured || st.pct < 50)) return false;
+    if (bankFilter === "positive" && (!st.measured || row.saldo_brl <= 0)) return false;
+    if (bankFilter === "measured" && !st.measured) return false;
+    if (q && !`${row.dominio} ${row.conta} ${row.engine}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  filtered.sort((a, b) => {
+    const sa = evalBankWithdraw(a, overrideMin), sb = evalBankWithdraw(b, overrideMin);
+    if (a.sem_medicao !== b.sem_medicao) return a.sem_medicao ? 1 : -1;
+    if (sa.podeSacar !== sb.podeSacar) return sa.podeSacar ? -1 : 1;
+    return b.saldo_brl - a.saldo_brl;
+  });
+  return filtered;
+}
+
+function setBankFilter(mode, btn) {
+  bankFilter = mode;
+  document.querySelectorAll("#bankFilterBar button").forEach(b => b.classList.remove("primary"));
+  if (btn) btn.classList.add("primary");
+  renderAccountBank();
+}
+
+function renderAccountBank() {
+  const tbody = document.getElementById("bankBody");
+  if (!tbody) return;
+  const overrideMin = getBankOverride();
+  const rows = getFilteredBankRows();
+  const meta = accountBankMeta || {};
+  const measuredList = accountBankData.filter(r => !r.sem_medicao);
+  const aptasCount = accountBankData.filter(r => evalBankWithdraw(r, overrideMin).podeSacar).length;
+  const totalSaldo = meta.totais?.saldo_brl ?? meta.totais?.brl ?? measuredList.reduce((s, r) => s + r.saldo_brl, 0);
+
+  setText("bankTotalContas", meta.total_contas ?? accountBankData.length);
+  setText("bankComMedicao", meta.com_medicao ?? measuredList.length);
+  setText("bankComSaldoGt0", meta.com_saldo_gt0 ?? measuredList.filter(r => r.saldo_brl > 0).length);
+  setText("bankAptasSaque", overrideMin !== null ? aptasCount : (meta.aptas_saque ?? aptasCount));
+  setText("bankTotalSaldo", `R$ ${Number(totalSaldo || 0).toFixed(2)} medidos`);
+  setText("bankFilteredBadge", `${rows.length} / ${accountBankData.length} contas`);
+
+  tbody.innerHTML = rows.slice(0, 250).map((row, idx) => {
+    const st = evalBankWithdraw(row, overrideMin);
+    let statusHtml = `<span class="badge b-muted">Sem medição</span>`;
+    if (st.measured) {
+      if (st.podeSacar) statusHtml = `<span class="badge b-ok">PODE SACAR</span>`;
+      else {
+        const p = Math.round(st.pct);
+        statusHtml = `<div style="min-width:120px"><span style="font-size:11px;color:var(--muted)">Falta R$ ${st.falta.toFixed(2)} (${p}%)</span><div class="progress" style="height:4px;margin-top:3px"><span style="width:${p}%"></span></div></div>`;
+      }
+    }
+    const saldoTxt = row.sem_medicao ? `<span style="color:var(--muted)">--</span>` : `<b>R$ ${row.saldo_brl.toFixed(2)}</b>`;
+    return `<tr><td class="mono">#${esc(row._rank ?? (idx + 1))}</td><td class="mono">${esc(row.dominio)}</td><td class="mono">${esc(row.conta)}</td><td>${esc(row.engine)}</td><td>${saldoTxt}</td><td class="mono">R$ ${row.bonus_brl.toFixed(2)}</td><td class="mono">R$ ${st.minReq.toFixed(2)}</td><td>${statusHtml}</td><td class="mono">${esc(row.gemas ?? 0)}</td><td>${esc(row.sessao)}</td></tr>`;
+  }).join("") || `<tr><td colspan="10" style="color:var(--muted)">Nenhuma conta para este filtro.</td></tr>`;
+}
+
+function renderBalances() {
+  const onlyMin = Boolean(document.getElementById("balancesOnlyWithdrawable")?.checked);
+  const enriched = balancesData.map((a, idx) => {
+    const dom = a.dominio || a.house || a.domain || "-";
+    const conta = maskEmail(a.conta || a.account || "-");
+    const brl = Number(a.brl ?? a.balance ?? 0);
+    const bonus = Number(a.bonus ?? 0);
+    const minReq = Number(a.saque_minimo_brl ?? 30);
+    const podeSacar = Boolean(a.pode_sacar ?? (minReq > 0 && brl >= minReq));
+    return { dom, conta, brl, bonus, rank: a.rank ?? (idx + 1), minReq, podeSacar };
+  }).filter(it => !onlyMin || it.podeSacar);
+
+  document.getElementById("balancesBody").innerHTML = enriched.slice(0, 140).map(it => {
+    const tag = it.podeSacar ? ` <span class="badge b-ok">SAQUE OK</span>` : "";
+    return `<tr><td class="mono">${esc(it.dom)}</td><td class="mono">${esc(it.conta)}</td><td class="mono"><b>R$ ${it.brl.toFixed(2)}</b>${tag}</td><td class="mono">R$ ${it.bonus.toFixed(2)}</td></tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Sem registros para o filtro.</td></tr>`;
+}
+
+/* Wins Filtering & Rendering (Ciclo 3) */
+let winsDataCache = [], winsFilter = "all";
+
+function setWinsFilter(mode, btn) {
+  winsFilter = mode;
+  document.querySelectorAll("[data-wins-filter]").forEach(b => b.classList.remove("active-chip"));
+  if (btn) btn.classList.add("active-chip");
+  renderWinsFull(winsDataCache);
+}
+
+function matchWinsSource(w, filter) {
+  if (filter === "all") return true;
+  const src = (w.source || "").toLowerCase();
+  const code = (w.code || "").toLowerCase();
+  if (filter === "cupom") return src.includes("cupom") || code.includes("cupom");
+  if (filter === "freespin") return src.includes("freespin") || src.includes("free") || code.includes("spin");
+  if (filter === "roleta") return src.includes("roleta") || src.includes("roulette") || code.includes("roleta");
+  if (filter === "checkin") return src.includes("checkin") || src.includes("check-in");
+  return true;
+}
+
+function renderWinsFull(wins) {
+  const tbody = document.getElementById("wins-preview-body");
+  if (!tbody) return;
+  const filtered = wins.filter(w => matchWinsSource(w, winsFilter));
+  tbody.innerHTML = filtered.slice(0, 80).map(w =>
+    `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code || w.source || "-")}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
+  ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada com este filtro.</td></tr>`;
+}
+
+function updateWinsKpis(ws, summary) {
+  const totalWins = summary.total || ws.length || 0;
+  const porDia = summary.por_dia || {};
+  const duplicatas = summary.duplicatas_agrupadas || 0;
+  const motivoSem = summary.motivo_sem_confirmacoes || {};
+
+  // Calcular wins " hoje" e "24h"
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const hojeBrt = new Date(hoje.getTime() - (hoje.getTimezoneOffset() * 60000) + (3 * 3600000)).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const hojeStr = hojeBrt.replace(/\//g, "/");
+
+  const winsHoje = porDia[hojeStr] || 0;
+  const winsOntem = porDia[hojeStr.replace(hojeStr.slice(3, 5), String(parseInt(hojeStr.slice(3, 5)) - 1).padStart(2, '0'))] || 0;
+  const wins24h = winsHoje + winsOntem;
+
+  setText("wins-total-count", totalWins);
+  setText("wins-today-count", winsHoje);
+  setText("wins-24h-count", wins24h);
+
+  // Título dinâmico
+  const titleEl = document.getElementById("wins-card-title");
+  if (titleEl && totalWins > 0) {
+    let title = "Extrato Líquido Confirmado (/api/wins)";
+    if (winsHoje > 0) title += ` · ${winsHoje} hoje`;
+    if (wins24h > 0 && wins24h !== winsHoje) title += ` · ${wins24h} nas últimas 24h`;
+    if (duplicatas > 0) title += ` · ${duplicatas} agrupadas`;
+    titleEl.textContent = title;
+  }
+
+  // Estado vazio explicativo
+  const emptyState = document.getElementById("wins-empty-state");
+  const reasonsEl = document.getElementById("wins-empty-reasons");
+  if (emptyState && reasonsEl) {
+    if (totalWins === 0 && ws.length === 0) {
+      const motivos = [];
+      if (motivoSem.cupons_ok_false > 0) motivos.push(`${motivoSem.cupons_ok_false} cupons ok=false`);
+      if (motivoSem.spins_ok_false > 0) motivos.push(`${motivoSem.spins_ok_false} giros sem rodadas`);
+      if (motivoSem.roleta_sem > 0) motivos.push(`${motivoSem.roleta_sem} roletas sem resposta`);
+      if (motivoSem.applied_false > 0) motivos.push(`${motivoSem.applied_false} sem aplicação`);
+      reasonsEl.textContent = motivos.length > 0 ? motivos.join(", ") : "sem confirmações nas últimas 24h";
+      emptyState.style.display = "block";
+      document.getElementById("wins-preview-body").innerHTML = "";
+    } else {
+      emptyState.style.display = "none";
+      renderWinsFull(ws);
+    }
+  }
+}
+
+/* Exports (JSON & CSV) */
+function downloadCsv(name, rows) {
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+function exportHousesCsv() {
+  downloadCsv("betmon_casas.csv", ["domain,engine,status,last_ok", ...housesData.map(h => `${h.domain||h.house||""},${h.engine||""},${h.last_status||h.status||""},${h.last_ok||""}`)]);
+}
+function exportBalancesCsv() {
+  downloadCsv("betmon_saldos.csv", ["house,account_masked,brl,bonus", ...balancesData.map(b => `${b.dominio||b.house||"-"},${maskEmail(b.conta||b.account||"-")},${b.brl||0},${b.bonus||0}`)]);
+}
+function exportBankCsv() {
+  const overrideMin = getBankOverride();
+  const rows = getFilteredBankRows().map((r, i) => {
+    const st = evalBankWithdraw(r, overrideMin);
+    return `${r._rank ?? (i + 1)},${r.dominio},${r.conta},${r.engine},${r.saldo_brl.toFixed(2)},${r.bonus_brl.toFixed(2)},${st.minReq.toFixed(2)},${st.podeSacar ? "PODE_SACAR" : "EM_PROGRESSO"}`;
+  });
+  downloadCsv("betmon_banco_contas.csv", ["rank,dominio,conta_mascarada,engine,saldo_brl,bonus_brl,saque_minimo_brl,status", ...rows]);
+}
+function exportQualityCsv() {
+  const rows = dqItemsCache.map(it => `${it.ts||""},${it.tier},${it.canonical_domain||""},${it.primary_code||""},${it.reason||""},${it.occurrences||1}`);
+  downloadCsv("betmon_qualidade_dados.csv", ["ts,tier,canonical_domain,code,reason,occurrences", ...rows]);
+  showToast("Auditoria de qualidade exportada (CSV)");
+}
+function exportExecutiveReportJson() {
+  const payload = {
+    exported_at_brt: new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
+    timezone: "America/Sao_Paulo",
+    availability: diagCache.incident_timeline?.availability_pct,
+    vm_telemetry: diagCache.vm_telemetry,
+    data_quality: diagCache.data_quality,
+    litellm_telemetry: diagCache.litellm_telemetry,
+    staleness: diagCache.staleness,
+    services: diagCache.services,
+    quality_gates: diagCache.quality_gates,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `betmon_relatorio_operacional_${new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")}.json`;
+  a.click();
+  showToast("Relatório operacional exportado (JSON)");
+}
+
+/* Orchestrator read-only console */
+async function sendOrch() {
+  const inp = document.getElementById("orchInput");
+  const msg = (inp?.value || "").trim();
+  if (!msg) return;
+  const box = document.getElementById("orchChatBox");
+  box.textContent += `\n\n> Consulta: ${msg}`;
+  inp.value = "";
+  try {
+    const d = await getJson(`/api/orchestrator?msg=${encodeURIComponent(msg)}`);
+    box.textContent += `\nVM: ${d.reply || JSON.stringify(d)}`;
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    box.textContent += `\n[Erro: ${e.message}]`;
+  }
+}
+
+/* Command Palette (⌘K / Ctrl+K / /) */
+function buildCmdIndex() {
+  const items = [
+    { title: "Ir para Visão Geral Operacional", sub: "Navegação · Aba 1", act: () => switchTabByName("overview") },
+    { title: "Ir para Saúde da VM & Frescor (SLA)", sub: "CPU, RAM, Disco, Processos e Staleness", act: () => switchTabByName("telemetry") },
+    { title: "Ir para Qualidade de Dados & Motor IA LiteLLM", sub: "Confirmados vs Ambíguos vs Inválidos + Telemetria IA", act: () => switchTabByName("quality") },
+    { title: "Ir para Central de Logs com Filtros", sub: "Stdout + Stderr + Severidade", act: () => switchTabByName("modules") },
+    { title: "Alternar Modo Escuro / Modo Claro", sub: "Aparência · Persistido localmente", act: () => toggleTheme() },
+    { title: "Exportar Relatório Operacional Completo (JSON)", sub: "Exportação · Dados verificados da VM", act: () => exportExecutiveReportJson() },
+    { title: "Exportar Auditoria de Qualidade de Dados (CSV)", sub: "Exportação · Registros deduplicados", act: () => exportQualityCsv() },
+  ];
+  ((diagCache.services && diagCache.services.all) || []).forEach(s => {
+    items.push({
+      title: `Serviço: ${s.name}`,
+      sub: `Estado: ${s.state} (${s.sub_state || s.kind}) · Atualizado: ${s.last_updated_brt || "--"}`,
+      act: () => openSvcLog(s.name),
+    });
+  });
+  dqItemsCache.slice(0, 40).forEach(it => {
+    items.push({
+      title: `Cupom ${it.primary_code || "-"} em ${it.canonical_domain || "-"}`,
+      sub: `Qualidade: ${it.tier} · Motivo: ${it.reason}`,
+      act: () => { filterDqTable(it.tier); document.getElementById("dqSearchInput").value = it.primary_code || ""; renderDqTable(); },
+    });
+  });
+  housesData.slice(0, 60).forEach(h => {
+    const dom = h.domain || h.house || "";
+    items.push({
+      title: `Casa: ${dom}`,
+      sub: `Engine: ${h.engine || "-"} · Status: ${h.last_status || h.status || "-"}`,
+      act: () => { switchTabByName("houses"); document.getElementById("houseSearch").value = dom; renderHouses(); },
+    });
+  });
+  cmdIndex = items;
+}
+
+function openCmdPalette() {
+  buildCmdIndex();
+  document.getElementById("cmdBackdrop")?.classList.add("open");
+  const inp = document.getElementById("cmdSearchInput");
+  if (inp) { inp.value = ""; inp.focus(); }
+  cmdSelectedIdx = 0;
+  renderCmdResults();
+}
+function closeCmdPalette() {
+  document.getElementById("cmdBackdrop")?.classList.remove("open");
+}
+function getFilteredCmds() {
+  const q = (document.getElementById("cmdSearchInput")?.value || "").trim().toLowerCase();
+  return q ? cmdIndex.filter(it => `${it.title} ${it.sub}`.toLowerCase().includes(q)).slice(0, 18) : cmdIndex.slice(0, 14);
+}
+function renderCmdResults() {
+  const list = getFilteredCmds();
+  if (cmdSelectedIdx >= list.length) cmdSelectedIdx = 0;
+  const box = document.getElementById("cmdResults");
+  if (!box) return;
+  box.innerHTML = list.map((it, i) => `<div class="cmd-row ${i === cmdSelectedIdx ? "active" : ""}" onclick="runCmdIdx(${i})">
+    <div><div class="cmd-row-title">${esc(it.title)}</div><div class="cmd-row-sub">${esc(it.sub)}</div></div>
+    <span class="kbd">↵</span>
+  </div>`).join("") || `<div class="kpi-sub" style="padding:12px">Nenhum resultado encontrado.</div>`;
+}
+function runCmdIdx(idx) {
+  const list = getFilteredCmds();
+  const item = list[idx];
+  closeCmdPalette();
+  if (item && item.act) item.act();
+}
+function handleCmdKey(e) {
+  const list = getFilteredCmds();
+  if (e.key === "Escape") { closeCmdPalette(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); cmdSelectedIdx = Math.min(list.length - 1, cmdSelectedIdx + 1); renderCmdResults(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); cmdSelectedIdx = Math.max(0, cmdSelectedIdx - 1); renderCmdResults(); }
+  else if (e.key === "Enter" && list.length) { e.preventDefault(); runCmdIdx(cmdSelectedIdx); }
+}
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
+  else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) { e.preventDefault(); openCmdPalette(); }
+  else if (e.key === "Escape") closeCmdPalette();
+});
+
+/* Incremental Refresh (No Full Page Reload, Honest Error & Staleness States) */
+async function refreshAll() {
+  const wave1 = [
+    ["diagnostics", "/api/diagnostics"],
+    ["modulesPro", "/api/modules-pro"],
+    ["coupons", "/api/coupons?n=50"],
+    ["wins", "/api/wins"],
+    ["cycles", "/api/cycles?n=6"],
+    ["houses", "/api/houses"],
+  ];
+  const wave2 = [
+    ["accountBank", "/api/account-bank"],
+    ["balances", "/api/balances"],
+    ["latency", "/api/latency"],
+    ["hidden", "/api/hidden-spins"],
+    ["creds", "/api/credentials"],
+    ["goals", "/api/goals"],
+  ];
+  const endpoints = [...wave1, ...wave2];
+  const settled1 = await Promise.allSettled(wave1.map(([, u]) => getJson(u)));
+  const settled2 = await Promise.allSettled(wave2.map(([, u]) => getJson(u)));
+  const settled = [...settled1, ...settled2];
+  const resMap = {};
+  const failedEps = [];
+  settled.forEach((r, idx) => {
+    const [key, url] = endpoints[idx];
+    if (r.status === "fulfilled" && r.value && r.value.ok !== false) resMap[key] = r.value;
+    else failedEps.push(`${url.split("?")[0]} (${r.status === "rejected" ? r.reason?.message : "erro"})`);
+  });
+
+  // Avalia a autorização do ciclo completo, sem depender da ordem de resposta.
+  if (settled.some(r => r.status === "rejected" && r.reason?.message === "HTTP 401")) {
+    markAuthRejected();
+  } else if (Object.keys(resMap).length) {
+    authRejected = false;
+  }
+  const errBanner = document.getElementById("errorBanner");
+  if (failedEps.length > 0 && !authRejected) {
+    errBanner.style.display = "flex";
+    errBanner.textContent = `Degradação parcial: ${failedEps.length} endpoint(s) falharam (${failedEps.slice(0, 4).join(", ")}). Dados anteriores preservados.`;
+  } else if (!authRejected) {
+    errBanner.style.display = "none";
+  }
+
+  /* 1. Diagnostics, VM Telemetry, Data Quality, LiteLLM, Staleness, Integrations */
+  if (resMap.diagnostics) {
+    const dg = resMap.diagnostics;
+    diagCache = dg;
+    setText("ovTimestamp", dg.ts_brt || "--");
+
+    const ds = dg.services || {};
+    const itl = dg.incident_timeline || {};
+    const avail = Number(itl.availability_pct ?? (ds.total ? (100 * (ds.up || 0) / ds.total) : 0));
+    const downCont = (ds.down_continuous || []).length;
+    const elapsedTimer = s => s.kind === "timer" && s.sub_state === "elapsed";
+    const timerAlerts = (ds.all || []).filter(s => s.kind === "timer" && (elapsedTimer(s) || s.state !== "active")).length;
+    const alertCount = downCont + timerAlerts;
+    setText("kpiAvail", `${avail.toFixed(1)}%`);
+    setText("kpiAvailSub", `${ds.up ?? 0}/${ds.total ?? 0} unidades ativas · Serviços parados: ${downCont} · Agendamentos com alerta: ${timerAlerts}`);
+    setText("kpiSvcBadge", alertCount ? `ALERTAS: ${alertCount}` : "ESTÁVEL");
+    document.getElementById("kpiSvcBadge").className = `badge ${downCont ? "b-err" : timerAlerts ? "b-warn" : "b-ok"}`;
+    document.getElementById("kpiAvailBar").style.width = `${Math.min(100, avail)}%`;
+    setText("availHeaderBadge", `${avail.toFixed(0)}% UP · ${ds.up ?? 0}/${ds.total ?? 0}`);
+    document.getElementById("availHeaderBadge").className = `badge ${downCont === 0 && failedEps.length === 0 ? "b-ok" : "b-warn"}`;
+
+    /* Integrations Grid */
+    const ig = document.getElementById("integrationsGrid");
+    if (ig && Array.isArray(dg.integrations)) {
+      ig.innerHTML = dg.integrations.map(it => {
+        const cls = it.status === "UP" ? "b-ok" : (it.status === "DEGRADED" ? "b-warn" : (it.status === "DOWN" ? "b-err" : "b-muted"));
+        return `<div class="integ-card">
+          <div class="integ-top"><span class="integ-name">${esc(it.name)}</span><span class="badge ${cls}">${esc(it.status)}</span></div>
+          <div class="integ-det" title="${esc(it.detail)}">${esc(it.detail)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    /* VM Telemetry */
+    const vm = dg.vm_telemetry || {};
+    if (vm.ok) {
+      const memPct = Number(vm.memory?.percent || 0);
+      const cpuPct = Number(vm.cpu?.percent || 0);
+      const dskPct = Number(vm.disk?.percent || 0);
+      setText("kpiVmRam", `${memPct.toFixed(1)}% RAM`);
+      setText("kpiVmSub", `CPU ${cpuPct.toFixed(1)}% · Disco ${dskPct.toFixed(0)}% · Load ${vm.cpu?.load_1m ?? "--"}`);
+      const vmWarn = memPct > 85 || dskPct > 85;
+      setText("kpiVmBadge", vmWarn ? "ATENÇÃO" : "SAUDÁVEL");
+      document.getElementById("kpiVmBadge").className = `badge ${vmWarn ? "b-warn" : "b-ok"}`;
+      document.getElementById("kpiVmBar").style.width = `${Math.min(100, memPct)}%`;
+
+      setText("vmCpuVal", `${cpuPct.toFixed(1)}%`);
+      setText("vmCpuSub", `${vm.cpu?.cores || 1} vCPUs · Load ${vm.cpu?.load_1m}/${vm.cpu?.load_5m}/${vm.cpu?.load_15m}`);
+      document.getElementById("vmCpuBar").style.width = `${Math.min(100, cpuPct)}%`;
+
+      setText("vmRamVal", `${Math.round(vm.memory?.used_mb || 0)} / ${Math.round(vm.memory?.total_mb || 0)} MB`);
+      setText("vmRamSub", `Disponível: ${Math.round(vm.memory?.available_mb || 0)} MB · Swap: ${Math.round(vm.memory?.swap_used_mb || 0)} MB`);
+      document.getElementById("vmRamBar").style.width = `${Math.min(100, memPct)}%`;
+
+      setText("vmDiskVal", `${dskPct.toFixed(1)}%`);
+      setText("vmDiskSub", `Livre: ${vm.disk?.free_gb ?? "--"} GB de ${vm.disk?.total_gb ?? "--"} GB · Inodes: ${vm.disk?.inodes_percent ?? "--"}%`);
+      document.getElementById("vmDiskBar").style.width = `${Math.min(100, dskPct)}%`;
+
+      setText("vmUptimeVal", vm.uptime_human || "--");
+      const dupCnt = Number(vm.processes?.duplicates_count || 0);
+      setText("vmProcSub", `${vm.processes?.total_pids || "--"} PIDs · ${dupCnt} duplicados`);
+      setText("dupProcBadge", dupCnt === 0 ? "0 Processos Duplicados" : `${dupCnt} Duplicado(s)`);
+      document.getElementById("dupProcBadge").className = `badge ${dupCnt === 0 ? "b-ok" : "b-err"}`;
+
+      const tpBody = document.getElementById("topProcsBody");
+      if (tpBody) {
+        tpBody.innerHTML = (vm.processes?.top_memory || []).map(p =>
+          `<tr><td class="mono">${esc(p.pid)}</td><td class="mono"><b>${esc(p.rss_mb)} MB</b></td><td class="mono" style="font-size:11px">${esc(p.cmd)}</td></tr>`
+        ).join("") || `<tr><td colspan="3">Sem dados de processos.</td></tr>`;
+      }
+    }
+
+    /* Data Quality */
+    const dq = dg.data_quality || {};
+    const dqc = dq.counts || {};
+    const cConf = Number(dqc.CONFIRMED || 0), cAmb = Number(dqc.AMBIGUOUS || 0), cInv = Number(dqc.INVALID || 0);
+    const cTot = Math.max(1, cConf + cAmb + cInv);
+
+    // KPI Overview (para abas anteriores)
+    setText("kpiConfirmed", `${cConf} confirmados`);
+    setText("kpiConfirmedSub", `${cAmb} ambíguos · ${cInv} inválidos · -${dq.duplicates_eliminated ?? 0} dups`);
+    setText("kpiDqBadge", `-${dq.duplicates_eliminated ?? 0} DUPS`);
+    document.getElementById("kpiDqBadge").className = "badge b-info";
+    document.getElementById("kpiDqBar").style.width = `${Math.min(100, Math.round((cConf / cTot) * 100) + 12)}%`;
+
+    // Novo resumo de qualidade para aba Quality (mais legível)
+    const rascioInvalidos = cInv / (cConf + cAmb + cInv);
+    const status = rascioInvalidos > 0.2 ? "b-warn" : (cConf > cAmb + cInv ? "b-ok" : "b-muted");
+    const qualityEl = document.getElementById("dqQualityStatus");
+    if (qualityEl) {
+      qualityEl.classList.remove("b-ok", "b-warn", "b-muted");
+      qualityEl.classList.add(status);
+      qualityEl.textContent = cConf > 0
+        ? (rascioInvalidos > 0.2 ? "DEGRADADA" : "BOA")
+        : "SEM DADOS";
+    }
+    const freshnessEl = document.getElementById("dqFreshnessStatus");
+    if (freshnessEl) {
+      freshnessEl.textContent = dg.staleness?.stale_count === 0 ? "ATUALIZADO" : "DESATUALIZADO";
+    }
+    const totalEl = document.getElementById("dqTotalRecords");
+    if (totalEl) {
+      totalEl.textContent = (dq.total_raw_records ?? 0).toLocaleString("pt-BR");
+    }
+
+    // Valores originais
+    setText("dqConfirmedVal", cConf);
+    setText("dqAmbiguousVal", cAmb);
+    setText("dqInvalidVal", cInv);
+    setText("dqDupsVal", dq.duplicates_eliminated ?? 0);
+    setText("dqRawVsUniqueSub", `${dq.unique_records ?? 0} únicos de ${dq.total_raw_records ?? 0} brutos`);
+
+    const segBar = document.getElementById("dqSegmentedBar");
+    if (segBar) {
+      segBar.innerHTML = `
+        <div style="width:${(100*cConf/cTot).toFixed(1)}%;background:var(--green)" title="Confirmados: ${cConf}" onclick="filterDqTable('CONFIRMED')"></div>
+        <div style="width:${(100*cAmb/cTot).toFixed(1)}%;background:var(--amber)" title="Ambíguos: ${cAmb}" onclick="filterDqTable('AMBIGUOUS')"></div>
+        <div style="width:${(100*cInv/cTot).toFixed(1)}%;background:var(--red)" title="Inválidos: ${cInv}" onclick="filterDqTable('INVALID')"></div>`;
+    }
+    renderBarChart("dqReasonsChart", dq.reason_breakdown || {}, "");
+    if (Array.isArray(dg.data_quality_items)) {
+      dqItemsCache = dg.data_quality_items;
+      renderDqTable();
+    }
+
+    /* LiteLLM AI Telemetry */
+    const llm = dg.litellm_telemetry || {};
+    const llmUp = Boolean(llm.proxy_up);
+    setText("kpiAiLat", llm.latency_p50_ms ? `${llm.latency_p50_ms} ms` : `${llm.ping_ms || "--"} ms`);
+    setText("kpiAiSub", `Cache ${llm.cache_hit_rate_pct ?? 0}% · ${llm.models_registered ?? 0} modelos · ${llm.invalid_json_errors ?? 0} err JSON`);
+    setText("kpiAiBadge", llmUp ? "LITELLM UP" : "OFFLINE");
+    document.getElementById("kpiAiBadge").className = `badge ${llmUp ? "b-ok" : "b-err"}`;
+
+    setText("llmProxyBadge", llmUp ? `ONLINE · ${llm.models_registered} modelos` : "INDISPONÍVEL");
+    document.getElementById("llmProxyBadge").className = `badge ${llmUp ? "b-ok" : "b-err"}`;
+    setText("llmLatCard", `${llm.latency_p50_ms ?? 0} / ${llm.latency_p95_ms ?? 0} ms`);
+    setText("llmPingSub", `Ping /v1/models: ${llm.ping_ms ?? "--"} ms`);
+    setText("llmCacheCard", `${llm.cache_hit_rate_pct ?? 0}% (${llm.cache_hits ?? 0}/${llm.total_calls ?? 0})`);
+    setText("llmSavedSub", `~${llm.estimated_tokens_saved_by_cache ?? 0} tokens poupados`);
+    setText("llmErrCard", `${llm.invalid_json_errors ?? 0} erros JSON`);
+    setText("llmFbSub", `${llm.fallback_activations ?? 0} fallbacks · ${llm.timeout_504_errors ?? 0} timeouts`);
+
+    const llmBody = document.getElementById("llmEventsBody");
+    if (llmBody) {
+      const evs = (llm.recent_events || []).slice().reverse();
+      llmBody.innerHTML = evs.length ? evs.map(e => {
+        const cls = e.status === "OK" ? "b-ok" : "b-warn";
+        const tag = e.cache_hit ? "CACHE" : (e.fallback_used ? "FALLBACK" : e.status);
+        return `<tr><td class="mono">${esc(String(e.ts_brt || "").slice(11, 19))}</td><td class="mono">${esc(e.model)}</td><td><span class="badge ${cls}">${esc(tag)}</span></td><td class="mono">${esc(e.latency_ms)} ms</td><td class="mono">${esc(e.prompt_tokens)}/${esc(e.completion_tokens)}</td></tr>`;
+      }).join("") : `<tr><td colspan="5" style="color:var(--muted)">Aguardando novas chamadas IA classificadas.</td></tr>`;
+    }
+
+    /* Staleness, 24h Chart & Period Comparison */
+    const st = dg.staleness || {};
+    const staleCnt = Number(st.stale_count || 0);
+    const staleBanner = document.getElementById("staleBanner");
+    if (staleCnt > 0) {
+      staleBanner.style.display = "flex";
+      staleBanner.textContent = `Atenção de Frescor: ${staleCnt} base(s) de dados ultrapassaram o SLA de atualização. Verifique a aba Saúde VM & Frescor.`;
+    } else {
+      staleBanner.style.display = "none";
+    }
+    setText("staleSummaryBadge", staleCnt === 0 ? `${st.fresh_count || 0}/${st.datasets_total || 0} FRESCAS` : `${staleCnt} DESATUALIZADA(S)`);
+    document.getElementById("staleSummaryBadge").className = `badge ${staleCnt === 0 ? "b-ok" : "b-warn"}`;
+
+    const stBody = document.getElementById("stalenessBody");
+    if (stBody && Array.isArray(st.datasets)) {
+      stBody.innerHTML = st.datasets.map(d => {
+        const cls = d.status === "FRESH" ? "b-ok" : (d.status === "AGING" ? "b-warn" : "b-err");
+        return `<tr><td><b>${esc(d.name)}</b></td><td class="mono">${esc(d.file)}</td><td class="mono">${esc(d.last_updated_brt)}</td><td class="mono">${d.age_minutes != null ? d.age_minutes + " min" : "--"}</td><td class="mono">≤ ${esc(d.sla_fresh_min)} min</td><td><span class="badge ${cls}">${esc(d.status)}</span></td></tr>`;
+      }).join("");
+    }
+
+    renderHourlySvg(st.hourly_24h || []);
+
+    const pc = st.period_comparison || {};
+    setText("periodDatesBadge", `${pc.today_date || "Hoje"} vs ${pc.yesterday_date || "Ontem"}`);
+    const pcBody = document.getElementById("periodCompBody");
+    if (pcBody && pc.roulettes && pc.coupons) {
+      const fmtDelta = (d, invertGood) => {
+        const n = Number(d || 0);
+        if (n === 0) return `<span class="badge b-muted">0</span>`;
+        const good = invertGood ? n < 0 : n > 0;
+        return `<span class="badge ${good ? "b-ok" : "b-warn"}">${n > 0 ? "+" + n : n}</span>`;
+      };
+      const r = pc.roulettes, c = pc.coupons;
+      pcBody.innerHTML = `
+        <tr><td>Roletas Confirmadas (OK)</td><td class="mono"><b>${r.today_ok ?? 0}</b></td><td class="mono">${r.yesterday_ok ?? 0}</td><td>${fmtDelta(r.delta_ok, false)}</td></tr>
+        <tr><td>Falhas Técnicas em Roletas</td><td class="mono"><b>${r.today_failures ?? 0}</b></td><td class="mono">${r.yesterday_failures ?? 0}</td><td>${fmtDelta(r.delta_failures, true)}</td></tr>
+        <tr><td>Cupons Únicos Avaliados</td><td class="mono"><b>${c.today_unique_seen ?? 0}</b></td><td class="mono">${c.yesterday_unique_seen ?? 0}</td><td>${fmtDelta((c.today_unique_seen||0)-(c.yesterday_unique_seen||0), false)}</td></tr>
+        <tr><td>Cupons Confirmados (Sem Depósito)</td><td class="mono"><b>${c.today_confirmed_applied ?? 0}</b></td><td class="mono">${c.yesterday_confirmed_applied ?? 0}</td><td>${fmtDelta((c.today_confirmed_applied||0)-(c.yesterday_confirmed_applied||0), false)}</td></tr>
+        <tr><td>Promoções de Depósito Rejeitadas</td><td class="mono"><b>${c.today_deposit_rejected ?? 0}</b></td><td class="mono">${c.yesterday_deposit_rejected ?? 0}</td><td><span class="badge b-info">Filtro Ativo</span></td></tr>
       `;
-
-      document.querySelectorAll(".t10-chk").forEach(el => {
-        el.addEventListener("change", () => {
-          saved[el.dataset.id] = el.checked;
-          try { localStorage.setItem("betmon_top10_v2", JSON.stringify(saved)); } catch {}
-          renderInfra();
-        });
-      });
     }
 
-    async function probeWorkerLive() {
-      const out = document.getElementById("liveProbeOut");
-      out.textContent = "Testando Cloudflare Worker /health...";
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 3500);
-      try {
-        const r = await fetch(WORKER_HEALTH, { signal: ctrl.signal, cache: "no-store" });
-        const j = await r.json();
-        const lr = j.last_run || {};
-        LIVE_WORKER = { ok: !!j.ok, ts: lr.ts || j.ts };
-        out.innerHTML = `<span class="text-emerald-300 font-semibold">Worker OK (HTTP ${r.status})</span> — último cron: ${shortIso(lr.ts)} · ${lr.channelsRead || 0} canais · ${lr.scannedPosts || 0} posts · ${lr.errors || 0} erros.`;
-        renderResumo();
-      } catch (e) {
-        out.innerHTML = `<span class="text-rose-300">Falha/timeout ao checar Worker (${esc(e.message || e)}).</span>`;
-      } finally {
-        clearTimeout(t);
-      }
+    /* Timeline, Incidents & Self-Healer */
+    const sh = dg.self_healer || {};
+    const qg = dg.quality_gates || {};
+    const qgLabel = qg.ok === true ? "Quality Gates: OK" : (qg.ok === false ? "Quality Gates: FALHA" : "Quality Gates: não verificado");
+    setText("shSummary", `Self-Healer (${sh.ts_brt || "--"}): ${sh.checked_services ?? 10} serviços + ${sh.checked_timers ?? 16} timers · ${sh.auto_fixed_24h ?? 0} curas (24h) · ${qgLabel}`);
+    renderTimeline();
+
+    const incBody = document.getElementById("incidentsTableBody");
+    if (incBody) {
+      const incs = (itl.incidents || []);
+      incBody.innerHTML = incs.length ? incs.map(ev => {
+        const cls = ev.severity === "ERROR" ? "b-err" : "b-warn";
+        return `<tr><td class="mono">${esc(ev.ts_brt)}</td><td class="mono">${esc(ev.source)}</td><td><span class="badge ${cls}">${esc(ev.severity)}</span></td><td><b>${esc(ev.title)}</b><div class="kpi-sub">${esc(ev.detail)}</div></td><td><span class="badge ${ev.resolved ? "b-ok" : "b-err"}">${ev.resolved ? "MITIGADO" : "ATIVO"}</span></td></tr>`;
+      }).join("") : `<tr><td colspan="5" style="color:var(--muted)">Zero incidentes ativos registrados.</td></tr>`;
     }
 
-    function renderAll() {
-      if (!DATA) return;
-      document.getElementById("subUpdated").textContent =
-        `Atualizado: ${DATA.generated_brt || "—"} · Saldos: ${shortIso(DATA.balances_updated)}`;
-      renderResumo();
-      renderCasas();
-      renderContas();
-      renderCupons();
-      renderRoletas();
-      renderInfra();
-      setTab(CURRENT_TAB);
-    }
+    /* Services Table */
+    setText("diagDownCount", alertCount);
+    document.getElementById("diagSvcsBody").innerHTML = (ds.all || []).map(s => {
+      const cls = elapsedTimer(s) ? "b-warn" : s.state === "active" ? "b-ok" : (s.kind === "service" ? "b-err" : "b-warn");
+      const sub = s.sub_state ? ` (${s.sub_state})` : "";
+      return `<tr>
+        <td class="mono"><b>${esc(s.name)}</b></td>
+        <td>${s.kind === "timer" ? "Timer" : "Contínuo"}</td>
+        <td><span class="badge ${cls}">${esc(elapsedTimer(s) ? "Sem próxima execução" : s.state + sub)}</span></td>
+        <td class="mono">${esc(s.last_updated_brt || "--")}</td>
+        <td><button class="chip" onclick="openSvcLog('${esc(s.name)}')">Ver Log</button></td>
+      </tr>`;
+    }).join("");
 
-    async function loadAll(forceToast) {
-      const btn = document.getElementById("refreshBtn");
-      const err = document.getElementById("errorBanner");
-      btn.textContent = "...";
-      try {
-        const r = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        DATA = await r.json();
-        err.classList.add("hidden");
-        renderAll();
-        if (forceToast) toast("Painel atualizado!");
-      } catch (e) {
-        err.classList.remove("hidden");
-        err.textContent = "Não foi possível carregar ./data.json (" + (e.message || e) + ").";
-      } finally {
-        btn.textContent = "Atualizar";
-      }
-    }
+    /* Roulettes & Coupon Attempts Diagnostics */
+    const dr = dg.roulettes || {};
+    const rSum = dr.summary || {};
+    const okToday = Number(rSum.OK || 0), failToday = Number(rSum.FALHA || 0);
+    setText("kpiRoulOk", `${okToday} roletas OK`);
+    setText("kpiRoulSub", `${failToday} falhas hoje · ${housesData.length || "--"} casas ativas`);
+    setText("kpiRoulBadge", failToday === 0 ? "0 FALHAS" : `${failToday} FALHAS`);
+    document.getElementById("kpiRoulBadge").className = `badge ${failToday === 0 ? "b-ok" : "b-warn"}`;
 
-    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
-    loadAll(false);
-  </script>
+    setText("diagRouletteCount", dr.total_today ?? 0);
+    renderBarChart("diagRoulChart", rSum, "pickRoulFilter");
+    renderDiagRoulettes();
+
+    const dc = dg.coupons || {};
+    setText("diagCouponCount", dc.attempts_count ?? 0);
+    renderBarChart("diagCoupChart", dc.reason_summary || {}, "pickCoupFilter");
+    renderDiagCoupons();
+  }
+
+  /* 2. Pro Modules */
+  if (resMap.modulesPro) {
+    proCache = resMap.modulesPro;
+    const sum = proCache.summary || {};
+    setText("proModulesBadge", `${proCache.modules_installed || Object.keys(sum).length} módulos ativos na VM`);
+    document.getElementById("proModulesGrid").innerHTML = Object.entries(sum).map(([k, v]) => {
+      const st = (v && v.status) || "active";
+      const cls = (st === "active" || st === "installed") ? "b-ok" : "b-warn";
+      const extra = Object.entries(v || {}).filter(([ek]) => ek !== "status").slice(0, 2).map(([ek, ev]) => `${ek}=${ev && typeof ev === "object" ? (Array.isArray(ev) ? `${ev.length} itens` : Object.entries(ev).slice(0, 3).map(([a, b]) => `${a}:${b && typeof b === "object" ? Object.keys(b).length : b}`).join(", ") || "vazio") : ev}`).join(" · ");
+      return `<div class="svc"><span class="svc-name" title="${esc(extra)}">${esc(k)}</span><span class="badge ${cls}">${esc(extra || st)}</span></div>`;
+    }).join("");
+  }
+
+  /* 3. Cycles */
+  if (resMap.cycles) {
+    const cycs = resMap.cycles.cycles || [];
+    document.getElementById("cyclesBody").innerHTML = cycs.slice(0, 6).map(c =>
+      `<tr><td class="mono">${esc(c.file)}</td><td class="mono">${esc(c.tested ?? 0)}</td><td class="mono"><b>${esc(c.applied ?? 0)}</b></td><td class="mono">${esc(c.deposit_only ?? 0)}</td><td class="mono">${esc(c.invalid ?? 0)}</td></tr>`
+    ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Sem ciclos recentes.</td></tr>`;
+  }
+
+  /* 4. Houses & Expired */
+  if (resMap.houses) {
+    housesData = resMap.houses.houses || [];
+    renderHouses();
+    const bad = housesData.filter(h => {
+      const st = String(h.last_status || "");
+      return st && st !== "OK" && !(st === "sem_exp" && h.token);
+    });
+    setText("expiredCountBadge", `${bad.length} com alerta`);
+    document.getElementById("expiredBody").innerHTML = bad.slice(0, 120).map(h =>
+      `<tr><td class="mono">${esc(h.domain || h.house)}</td><td>${esc(h.engine || "-")}</td><td><span class="badge b-warn">${esc(h.last_status || "-")}</span></td><td class="mono">${esc(h.last_ok || "-")}</td></tr>`
+    ).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhuma casa com erro reportado.</td></tr>`;
+  }
+
+  /* 5. Balances & Account Bank */
+  if (resMap.accountBank) {
+    accountBankMeta = resMap.accountBank;
+    accountBankData = (resMap.accountBank.contas || []).map(normalizeBankRow);
+    renderAccountBank();
+    const totBrl = Number(resMap.accountBank.totais?.saldo_brl ?? resMap.accountBank.totais?.brl ?? 0);
+    setText("kpiBalance", `R$ ${totBrl.toFixed(2)}`);
+    setText("kpiBalanceSub", `${resMap.accountBank.com_medicao ?? accountBankData.length} contas medidas ao vivo`);
+    setText("kpiWithdrawBadge", `${resMap.accountBank.aptas_saque ?? 0} p/ saque`);
+  }
+  if (resMap.balances) {
+    balancesData = resMap.balances.accounts || resMap.balances.contas || [];
+    renderBalances();
+  }
+
+  /* 6. Latency */
+  if (resMap.latency) {
+    const l = resMap.latency;
+    setText("latencyInlineSummary", `Latência real: Ingestão p50 ${Math.round(l.ingestao_ms?.p50 || 0)}ms (p90 ${Math.round(l.ingestao_ms?.p90 || 0)}ms) · API p50 ${Math.round(l.api_ms?.p50 || 0)}ms`);
+  }
+
+  /* 7. Coupons (Deduplicated & Classified) & Wins */
+  if (resMap.coupons) {
+    const qs = resMap.coupons.quality_summary || {};
+    if (qs.duplicates_eliminated != null) {
+      setText("couponsDedupBadge", `${qs.unique_records || 0} únicos (-${qs.duplicates_eliminated} dups)`);
+    }
+    const items = resMap.coupons.items || [];
+    document.getElementById("couponsBody").innerHTML = items.slice(0, 50).map(c => {
+      const tier = c.quality_tier || c.status || "AMBIGUOUS";
+      const cls = tier === "CONFIRMED" || tier === "APPLIED" ? "b-ok" : (tier === "INVALID" || tier === "SO_DEPOSITO" ? "b-err" : "b-warn");
+      return `<tr>
+        <td class="mono">${esc(String(c.time || "-").slice(0, 16))}</td>
+        <td><b class="mono">${esc(c.domain || "-")}</b><div class="kpi-sub">${esc((c.chat || "").slice(0, 32))}</div></td>
+        <td class="mono">${esc((c.codes || []).join(", ") || "-")}</td>
+        <td><span class="badge ${cls}" title="${esc(c.quality_reason || c.detail || "")}">${esc(tier)}</span></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Sem cupons registrados.</td></tr>`;
+  }
+
+  if (resMap.wins) {
+    const ws = resMap.wins.wins || resMap.wins.items || [];
+    const summary = resMap.wins.summary || {};
+    winsDataCache = ws;
+
+    // Atualizar KPIs e estado vazio
+    updateWinsKpis(ws, summary);
+
+    // Para a aba de "todos wins" (winsBody), sempre renderizar todos
+    const tbodyWins = document.getElementById("winsBody");
+    if (tbodyWins) {
+      tbodyWins.innerHTML = ws.slice(0, 80).map(w =>
+        `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code || w.source || "-")}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
+      ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada registrada.</td></tr>`;
+    }
+  }
+
+  /* 8. Hidden Spins, Creds & Orchestrator summary */
+  if (resMap.hidden) {
+    const hs = resMap.hidden.items || resMap.hidden.accounts || [];
+    setText("hiddenSpinsSummary", `Última varredura: ${resMap.hidden.updated_at || "--"} · ${hs.length} registro(s) com bônus/giros detectados`);
+    document.getElementById("hiddenSpinsBody").innerHTML = hs.slice(0, 60).map(h =>
+      `<tr><td class="mono">${esc(maskEmail(h.account || h.house || "-"))}</td><td>${esc(h.engine || "-")}</td><td class="mono">R$ ${Number(h.brl || 0).toFixed(2)}</td><td>${esc(JSON.stringify(h.bonuses || h.games || h.detail || "-").slice(0, 120))}</td></tr>`
+    ).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhum giro pendente no momento.</td></tr>`;
+  }
+
+  if (resMap.creds) {
+    const cList = resMap.creds.credentials || resMap.creds.items || [];
+    setText("credsBox", Array.isArray(cList) ? `${cList.length} credenciais configuradas (valores protegidos):\n` + cList.slice(0, 80).map(c => typeof c === "string" ? maskEmail(c) : `${c.house || c.domain || "-"}: ${maskEmail(c.login || c.user || "configurado")}`).join("\n") : JSON.stringify(resMap.creds, null, 2).slice(0, 2000));
+  }
+
+  if (resMap.goals) {
+    setText("orchWatchBox", JSON.stringify(resMap.goals, null, 2));
+  }
+
+  /* Auxiliary logs when tab-modules active */
+  if (document.getElementById("tab-modules")?.classList.contains("active")) {
+    loadExtraLog("betmon-coupon-guesser", "guesserLiveBox");
+    loadExtraLog("cross-apply", "crossLiveBox");
+  }
+
+  /* Update connection indicator */
+  if (!authRejected) {
+    const dot = document.getElementById("healthDot");
+    const total = endpoints.length;
+    const received = total - failedEps.length;
+    const state = received === 0 ? "err" : received === total ? "ok" : "warn";
+    if (dot) dot.className = "dot " + state;
+    const nowBrt = new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    const label = state === "ok" ? "VM Azure sincronizada" :
+      state === "warn" ? "Sincronização parcial" : "Sem atualização";
+    setText("lastSync", `${label} · ${received}/${total} consultas OK · ${nowBrt} BRT${state === "ok" ? "" : " · Dados podem estar desatualizados"}`);
+  }
+}
+
+setInterval(async () => {
+  if (paused || refreshing) return;
+  countdown -= 1;
+  if (countdown <= 0) {
+    countdown = 15;
+    refreshing = true;
+    try { await refreshAll(); } finally { refreshing = false; }
+  }
+  if (!authRejected) setText("timerPill", `Sync ${countdown}s`);
+}, 1000);
+
+refreshAll();
+</script>
 </body>
 </html>

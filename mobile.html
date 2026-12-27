@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bet Monitor" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Bet Monitor · Painel Gratuito (Sem Azure)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 12% 0%, rgba(16,185,129,0.14), transparent 38%),
+                  radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10), transparent 35%),
+                  var(--bg);
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .tab-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(7, 11, 20, 0.94);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 40;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .badge-ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-err { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+    .badge-sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+    .progress-track { height: 10px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #34d399, #38bdf8); transition: width .4s ease; }
+    .code-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      background: rgba(16,185,129,0.14);
+      border: 1px solid rgba(16,185,129,0.38);
+      color: #a7f3d0;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .code-chip:active { transform: scale(0.95); }
+    @media (min-width: 900px) {
+      body { padding-bottom: 40px; }
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex !important; }
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-30 glass border-x-0 border-t-0 px-4 py-3" style="padding-top: calc(12px + env(safe-area-inset-top));">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Bet Monitor</h1>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full badge-ok">100% Grátis · Sem Azure</span>
+        </div>
+        <p id="subUpdated" class="text-[11px] text-slate-400 mt-0.5 truncate">Carregando snapshot...</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="refreshBtn" onclick="loadAll(true)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 active:scale-95 transition">
+          Atualizar
+        </button>
+      </div>
+    </div>
+    <nav class="desktop-nav hidden max-w-5xl mx-auto mt-3 gap-2">
+      <button data-tab="resumo" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+      <button data-tab="casas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+      <button data-tab="contas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+      <button data-tab="cupons" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+      <button data-tab="roletas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+      <button data-tab="infra" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold"></button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+    <div id="errorBanner" class="hidden glass rounded-2xl p-3 border-rose-500/40 text-xs text-rose-200"></div>
+    <section id="view-resumo" class="space-y-4"></section>
+    <section id="view-casas" class="hidden space-y-3"></section>
+    <section id="view-contas" class="hidden space-y-3"></section>
+    <section id="view-cupons" class="hidden space-y-3"></section>
+    <section id="view-roletas" class="hidden space-y-3"></section>
+    <section id="view-infra" class="hidden space-y-4"></section>
+  </main>
+
+  <nav class="tab-bar">
+    <div class="grid grid-cols-6 gap-0.5 px-1.5 py-1.5 max-w-lg mx-auto">
+      <button data-tab="resumo" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🏠</span><span>Resumo</span></button>
+      <button data-tab="casas" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🏦</span><span>Casas</span></button>
+      <button data-tab="contas" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>👤</span><span>Contas</span></button>
+      <button data-tab="cupons" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🎟️</span><span>Cupons</span></button>
+      <button data-tab="roletas" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>🎡</span><span>Roletas</span></button>
+      <button data-tab="infra" class="mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold"><span>☁️</span><span>Azure</span></button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast">Copiado!</div>
+
+  <script>
+    const WORKER_HEALTH = "https://betmon-keepalive.lantonny10.workers.dev/health";
+    const TABS = [
+      { id: "resumo", label: "Resumo" },
+      { id: "casas", label: "Casas" },
+      { id: "contas", label: "Contas" },
+      { id: "cupons", label: "Cupons" },
+      { id: "roletas", label: "Roletas" },
+      { id: "infra", label: "Infra & Azure" },
+    ];
+    let DATA = null;
+    let LIVE_WORKER = null;
+    let CURRENT_TAB = "resumo";
+    let ACC_FILTER = "";
+    let ACC_SORT = "brl";
+    let CPN_FILTER = "";
+    let CPN_ONLY_CODES = false;
+
+    const fmtBRL = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = v => Number(v || 0).toLocaleString("pt-BR");
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast("Copiado: " + txt)).catch(() => toast(txt));
+      } else {
+        toast(txt);
+      }
+    }
+
+    function shortIso(iso) {
+      if (!iso) return "—";
+      try {
+        const d = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : iso + "Z");
+        if (isNaN(d.getTime())) return iso.slice(0, 16);
+        return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      } catch { return String(iso).slice(0, 16); }
+    }
+
+    function setTab(id) {
+      CURRENT_TAB = id;
+      for (const t of TABS) {
+        const sec = document.getElementById("view-" + t.id);
+        if (sec) sec.classList.toggle("hidden", t.id !== id);
+      }
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const t = TABS.find(x => x.id === b.dataset.tab);
+        b.textContent = t ? t.label : b.dataset.tab;
+        const active = b.dataset.tab === id;
+        b.className = "nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition " +
+          (active ? "bg-emerald-500 text-slate-950" : "bg-slate-800/80 text-slate-300 hover:bg-slate-700");
+      });
+      document.querySelectorAll(".mob-btn").forEach(b => {
+        const active = b.dataset.tab === id;
+        b.className = "mob-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold transition " +
+          (active ? "text-emerald-300 bg-emerald-500/15" : "text-slate-400");
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderResumo() {
+      const d = DATA;
+      const tot = d.totals || {};
+      const goal = d.goal || {};
+      const cnt = d.counts || {};
+      const infra = d.infra || {};
+      const pct = Math.min(100, Number(goal.progress_pct || 0));
+      const falta = Math.max(0, Number(goal.min_withdraw_brl || 20) - Number(goal.max_account_brl || 0));
+      const top5 = (d.accounts || []).slice(0, 5);
+      const topHouses = (d.houses || []).slice(0, 6);
+      const wOk = LIVE_WORKER ? LIVE_WORKER.ok : (infra.worker_health && infra.worker_health.ok);
+      const wTs = LIVE_WORKER ? LIVE_WORKER.ts : (infra.worker_health && infra.worker_health.last_run_utc);
+
+      document.getElementById("view-resumo").innerHTML = `
+        <div class="glass rounded-2xl p-4 border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-xs leading-relaxed">
+            <span class="font-bold text-amber-300">Azure VM (${esc(infra.azure_vm_ip || "20.127.39.11")}): ${infra.azure_vm_online ? "ONLINE" : "OFFLINE"}</span>
+            <span class="text-slate-300"> — este painel agora roda <strong>100% grátis no GitHub Pages</strong>, sem depender da Azure.</span>
+          </div>
+          <button onclick="setTab('infra')" class="self-start sm:self-center shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold badge-warn">Ver diagnóstico</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass rounded-2xl p-3.5">
+            <p class="text-[11px] text-slate-400 font-medium">Saldo Real (BRL)</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">${fmtBRL(tot.brl)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">${fmtInt(cnt.accounts_live)} ao vivo · ${fmtInt(cnt.houses_count)} casas</p>
+          </div>
+          <div class="glass rounded-2xl p-3.5">
+            <p class="text-[11px] text-slate-400 font-medium">Bônus</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1">${fmtBRL(tot.bonus)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">Cashback: ${fmtBRL(tot.cashback)}</p>
+          </div>
+          <div class="glass rounded-2xl p-3.5">
+            <p class="text-[11px] text-slate-400 font-medium">Gemas</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">${fmtInt(tot.gemas)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">apostebr + vamoai + ox75</p>
+          </div>
+          <div class="glass rounded-2xl p-3.5">
+            <p class="text-[11px] text-slate-400 font-medium">Códigos Rastreados</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-purple-300 mt-1">${fmtInt(cnt.codes_cloud)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">Testados ciclo: ${fmtInt(cnt.tested_cloud)}</p>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">🎯 Meta de Saque Mínimo (${fmtBRL(goal.min_withdraw_brl || 20)})</h2>
+              <p class="text-xs text-slate-400">Maior conta: <strong class="text-emerald-300">${fmtBRL(goal.max_account_brl)}</strong> em <strong>${esc(goal.top_house)}</strong> · faltam ${fmtBRL(falta)}</p>
+            </div>
+            <span class="text-lg font-extrabold text-emerald-400">${pct.toFixed(0)}%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-1">
+            ${top5.map((a, i) => `
+              <div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-2 flex sm:flex-col justify-between items-center sm:items-start gap-1">
+                <div class="min-w-0">
+                  <span class="text-[10px] text-slate-400">#${i + 1} · ${esc(a.d)}</span>
+                  <p class="text-[11px] font-mono text-slate-300 truncate">${esc(a.m)}</p>
+                </div>
+                <p class="text-sm font-extrabold text-emerald-400">${fmtBRL(a.brl)}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="glass rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">🏆 Top Casas</h2>
+              <button onclick="setTab('casas')" class="text-[11px] text-sky-400 font-semibold">Ver todas →</button>
+            </div>
+            ${topHouses.map(h => {
+              const share = tot.brl ? (h.brl / tot.brl) * 100 : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold">${esc(h.dominio)} <span class="text-[10px] text-slate-400">(${h.count})</span></span>
+                    <span class="font-bold text-emerald-300">${fmtBRL(h.brl)}</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${Math.max(2, share)}%"></div></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2.5">
+            <h2 class="text-sm font-bold">⚡ Automação Gratuita Ativa</h2>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
+                <div><p class="font-semibold">betmon-cloud (GitHub Actions)</p><p class="text-[10px] text-slate-400">Último ciclo: ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}</p></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-ok">GRÁTIS</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
+                <div><p class="font-semibold">alegrabr-cloud (82 Casas)</p><p class="text-[10px] text-slate-400">Última varredura: ${shortIso(infra.github_actions?.alegrabr_last_utc)}</p></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-ok">GRÁTIS</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
+                <div><p class="font-semibold">Cloudflare Worker (/health)</p><p class="text-[10px] text-slate-400">Cron: ${shortIso(wTs)}</p></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${wOk ? "badge-ok" : "badge-warn"}">${wOk ? "OK" : "OFF"}</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
+                <div><p class="font-semibold">Azure VM (${esc(infra.azure_vm_ip)})</p><p class="text-[10px] text-slate-400">OpenAI API: ${esc(infra.azure_openai?.detail || "HTTP 401")}</p></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${infra.azure_vm_online ? "badge-ok" : "badge-err"}">${infra.azure_vm_online ? "ON" : "OFFLINE"}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCasas() {
+      const houses = DATA.houses || [];
+      const maxHouseBrl = Math.max(1, ...houses.map(h => Number(h.brl || 0)));
+      document.getElementById("view-casas").innerHTML = `
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold">Ranking por Casa (${houses.length})</h2>
+          <span class="text-[11px] text-slate-400">Total: ${fmtBRL(DATA.totals?.brl)}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${houses.map(h => `
+            <div class="glass rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm truncate">${esc(h.dominio)}</p>
+                  <p class="text-[10px] text-slate-400">${esc(h.engine)} · ${h.count} conta(s) · média ${fmtBRL(h.avg_brl)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-extrabold text-emerald-400">${fmtBRL(h.brl)}</p>
+                  <p class="text-[10px] text-slate-400">maior ${fmtBRL(h.max_brl)}</p>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 rounded-full" style="width:${Math.max(1, (h.brl / maxHouseBrl) * 100)}%"></div></div>
+              <div class="flex items-center gap-3 text-[11px] text-slate-300">
+                <span>Bônus: <strong class="text-sky-300">${fmtBRL(h.bonus)}</strong></span>
+                <span>Gemas: <strong class="text-amber-300">${fmtInt(h.gemas)}</strong></span>
+                <button onclick="filterAccountsBy('${esc(h.dominio)}')" class="ml-auto text-[11px] font-semibold text-emerald-300">Ver contas →</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function filterAccountsBy(dom) {
+      ACC_FILTER = dom;
+      setTab("contas");
+      renderContas();
+    }
+
+    function renderContas() {
+      const q = ACC_FILTER.trim().toLowerCase();
+      let list = (DATA.accounts || []).filter(a => !q || a.d.includes(q) || a.m.toLowerCase().includes(q) || a.e.toLowerCase().includes(q));
+      list = [...list].sort((a, b) => {
+        if (ACC_SORT === "bon") return b.bon - a.bon || b.brl - a.brl;
+        if (ACC_SORT === "gem") return b.gem - a.gem || b.brl - a.brl;
+        return b.brl - a.brl || b.bon - a.bon;
+      });
+      const shown = list.slice(0, 120);
+      document.getElementById("view-contas").innerHTML = `
+        <div class="glass rounded-2xl p-3 flex flex-col sm:flex-row gap-2">
+          <input id="accSearch" value="${esc(ACC_FILTER)}" placeholder="Filtrar casa ou conta mascarada..." class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
+          <select id="accSort" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none">
+            <option value="brl" ${ACC_SORT === "brl" ? "selected" : ""}>Ordenar: Saldo BRL</option>
+            <option value="bon" ${ACC_SORT === "bon" ? "selected" : ""}>Ordenar: Bônus</option>
+            <option value="gem" ${ACC_SORT === "gem" ? "selected" : ""}>Ordenar: Gemas</option>
+          </select>
+        </div>
+        <p class="text-[11px] text-slate-400">Mostrando ${shown.length} de ${list.length} contas (100% mascaradas · zero PII).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${shown.map(a => {
+            const p = Math.min(100, (a.brl / (DATA.goal?.min_withdraw_brl || 20)) * 100);
+            return `
+              <div class="glass rounded-xl p-3 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold truncate">${esc(a.d)}</p>
+                    <p class="text-[10px] font-mono text-slate-400 truncate">${esc(a.m)}</p>
+                  </div>
+                  <p class="text-sm font-extrabold ${a.brl >= 5 ? "text-emerald-400" : "text-slate-200"}">${fmtBRL(a.brl)}</p>
+                </div>
+                <div class="h-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${p}%"></div></div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Bônus ${fmtBRL(a.bon)} · ${fmtInt(a.gem)} gem</span>
+                  <span class="${a.live ? "text-emerald-300" : "text-amber-300"}">${a.live ? "ao vivo" : "cache"}</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      document.getElementById("accSearch").addEventListener("input", e => { ACC_FILTER = e.target.value; renderContas(); const i = document.getElementById("accSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
+      document.getElementById("accSort").addEventListener("change", e => { ACC_SORT = e.target.value; renderContas(); });
+    }
+
+    function renderCupons() {
+      const q = CPN_FILTER.trim().toLowerCase();
+      const list = (DATA.coupons || []).filter(c => {
+        if (CPN_ONLY_CODES && !(c.c && c.c.length)) return false;
+        if (!q) return true;
+        return (c.d || "").toLowerCase().includes(q) || (c.ch || "").toLowerCase().includes(q) || (c.c || []).join(" ").toLowerCase().includes(q) || (c.txt || "").toLowerCase().includes(q);
+      });
+      document.getElementById("view-cupons").innerHTML = `
+        <div class="glass rounded-2xl p-3 flex flex-col sm:flex-row gap-2 sm:items-center">
+          <input id="cpnSearch" value="${esc(CPN_FILTER)}" placeholder="Buscar código, casa ou canal..." class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
+          <label class="flex items-center gap-2 text-xs text-slate-300 px-1 shrink-0">
+            <input id="cpnOnly" type="checkbox" ${CPN_ONLY_CODES ? "checked" : ""} class="accent-emerald-500" /> Só com código
+          </label>
+        </div>
+        <p class="text-[11px] text-slate-400">${list.length} captura(s) · toque no código para copiar.</p>
+        <div class="space-y-2.5">
+          ${list.map(c => `
+            <div class="glass rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-bold text-slate-100 truncate">${esc(c.d || "—")}</span>
+                  ${c.r ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold badge-sky">ROLETA</span>` : ""}
+                </div>
+                <span class="text-slate-400 shrink-0">${esc(c.t)}</span>
+              </div>
+              ${(c.c && c.c.length) ? `<div class="flex flex-wrap gap-1.5">${c.c.map(code => `<button class="code-chip" onclick="copyText('${esc(code)}')">${esc(code)}</button>`).join("")}</div>` : ""}
+              <p class="text-[11px] text-slate-300 leading-relaxed">${esc(c.txt)}</p>
+              <p class="text-[10px] text-slate-500">${esc(c.ch)} · ${esc(c.cat)}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("cpnSearch").addEventListener("input", e => { CPN_FILTER = e.target.value; renderCupons(); const i = document.getElementById("cpnSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
+      document.getElementById("cpnOnly").addEventListener("change", e => { CPN_ONLY_CODES = e.target.checked; renderCupons(); });
+    }
+
+    function renderRoletas() {
+      const r = DATA.roletas || {};
+      const res = r.results || [];
+      document.getElementById("view-roletas").innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass rounded-2xl p-3"><p class="text-[10px] text-slate-400">Catálogo</p><p class="text-xl font-extrabold text-slate-100">${fmtInt(r.total_houses)}</p><p class="text-[10px] text-slate-400">casas</p></div>
+          <div class="glass rounded-2xl p-3"><p class="text-[10px] text-slate-400">Domínios</p><p class="text-xl font-extrabold text-sky-400">${fmtInt(r.domains_tested)}</p><p class="text-[10px] text-slate-400">testados</p></div>
+          <div class="glass rounded-2xl p-3"><p class="text-[10px] text-slate-400">APIs Ativas</p><p class="text-xl font-extrabold text-emerald-400">${fmtInt(r.apis_detected)}</p><p class="text-[10px] text-slate-400">detectadas</p></div>
+        </div>
+        <p class="text-[11px] text-slate-400">Fonte: <strong>alegrabr-cloud</strong> (GitHub Actions gratuito) · ${shortIso(r.executed_at_utc)}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${res.map(x => `
+            <div class="glass rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${esc(x.house)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${esc(x.domain)}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${x.auth ? "badge-ok" : (x.detail.includes("CAPTCHA") ? "badge-warn" : "badge-sky")}">${esc(x.auth ? "AUTH OK" : (x.detail || "API"))}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderInfra() {
+      const infra = DATA.infra || {};
+      const cycles = DATA.cycles || [];
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("betmon_top10_v2") || "{}"); } catch {}
+      const top10 = DATA.top10 || [];
+      const doneCount = top10.filter(t => saved[t.id] !== undefined ? saved[t.id] : t.done).length;
+
+      document.getElementById("view-infra").innerHTML = `
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Diagnóstico Azure vs. Stack Gratuita</h2>
+            <button onclick="probeWorkerLive()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 border border-sky-400/40 text-sky-300 active:scale-95">Checar Worker</button>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="rounded-xl p-3 bg-rose-500/10 border border-rose-500/30 space-y-1">
+              <p class="font-bold text-rose-300">Azure VM ${esc(infra.azure_vm_ip)} — ${infra.azure_vm_online ? "ONLINE" : "OFFLINE (timeout)"}</p>
+              <p class="text-slate-300">Portas: 22=${infra.azure_vm_ports?.["22"] ? "ON" : "OFF"} · 8399=${infra.azure_vm_ports?.["8399"] ? "ON" : "OFF"} · 8430=${infra.azure_vm_ports?.["8430"] ? "ON" : "OFF"} · 8090=${infra.azure_vm_ports?.["8090"] ? "ON" : "OFF"}</p>
+              <p class="text-slate-300">Azure OpenAI API: <strong>${esc(infra.azure_openai?.detail || "HTTP 401")}</strong> — forte sinal de assinatura/crédito encerrado ou chave revogada.</p>
+            </div>
+            <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+              <p class="font-bold text-emerald-300">Nova hospedagem 100% Gratuita (sem Azure)</p>
+              <p class="text-slate-300">• <strong>Painel HTTPS 24/7:</strong> GitHub Pages (<code>betmon-iphone</code>) — ONLINE agora.</p>
+              <p class="text-slate-300">• <strong>Watcher + Cupons:</strong> <code>betmon-cloud</code> (GitHub Actions, grátis) — último ciclo ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}.</p>
+              <p class="text-slate-300">• <strong>Roletas 82 casas:</strong> <code>alegrabr-cloud</code> (GitHub Actions, grátis) — última execução ${shortIso(infra.github_actions?.alegrabr_last_utc)}.</p>
+              <p class="text-slate-300">• <strong>Cloudflare Worker:</strong> <code>/health</code> OK · <code>/coupons</code> ${esc(infra.worker_coupons_note || "HTTP 500")} (patch pronto em <code>cf-worker/worker.js</code>).</p>
+            </div>
+          </div>
+          <div id="liveProbeOut" class="text-[11px] text-slate-400"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">Histórico de Ciclos (betmon-cloud)</h2>
+          <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left text-[11px]">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr><th class="py-1.5 pr-2">Data/Hora</th><th class="py-1.5 px-2">Testados</th><th class="py-1.5 px-2">Aplic.</th><th class="py-1.5 px-2">Invál.</th><th class="py-1.5 pl-2">Depós.</th></tr>
+              </thead>
+              <tbody>
+                ${cycles.map(cy => `
+                  <tr class="border-b border-slate-800/60">
+                    <td class="py-1.5 pr-2 font-mono text-slate-300">${esc(cy.ts)}</td>
+                    <td class="py-1.5 px-2">${cy.tested}</td>
+                    <td class="py-1.5 px-2 text-emerald-400 font-bold">${cy.applied}</td>
+                    <td class="py-1.5 px-2 text-slate-400">${cy.invalid}</td>
+                    <td class="py-1.5 pl-2 text-amber-300">${cy.deposit}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Checklist Top 10</h2>
+            <span class="text-[11px] font-bold text-emerald-300">${doneCount}/${top10.length}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${top10.map(t => {
+              const checked = saved[t.id] !== undefined ? saved[t.id] : t.done;
+              return `
+                <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2 text-xs cursor-pointer">
+                  <input type="checkbox" class="t10-chk accent-emerald-500" data-id="${t.id}" ${checked ? "checked" : ""} />
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${t.prio === "P0" ? "badge-err" : (t.prio === "P1" ? "badge-warn" : "badge-sky")}">${esc(t.prio)}</span>
+                  <span class="${checked ? "line-through text-slate-500" : "text-slate-200"}">${esc(t.title)}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".t10-chk").forEach(el => {
+        el.addEventListener("change", () => {
+          saved[el.dataset.id] = el.checked;
+          try { localStorage.setItem("betmon_top10_v2", JSON.stringify(saved)); } catch {}
+          renderInfra();
+        });
+      });
+    }
+
+    async function probeWorkerLive() {
+      const out = document.getElementById("liveProbeOut");
+      out.textContent = "Testando Cloudflare Worker /health...";
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 3500);
+      try {
+        const r = await fetch(WORKER_HEALTH, { signal: ctrl.signal, cache: "no-store" });
+        const j = await r.json();
+        const lr = j.last_run || {};
+        LIVE_WORKER = { ok: !!j.ok, ts: lr.ts || j.ts };
+        out.innerHTML = `<span class="text-emerald-300 font-semibold">Worker OK (HTTP ${r.status})</span> — último cron: ${shortIso(lr.ts)} · ${lr.channelsRead || 0} canais · ${lr.scannedPosts || 0} posts · ${lr.errors || 0} erros.`;
+        renderResumo();
+      } catch (e) {
+        out.innerHTML = `<span class="text-rose-300">Falha/timeout ao checar Worker (${esc(e.message || e)}).</span>`;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      document.getElementById("subUpdated").textContent =
+        `Atualizado: ${DATA.generated_brt || "—"} · Saldos: ${shortIso(DATA.balances_updated)}`;
+      renderResumo();
+      renderCasas();
+      renderContas();
+      renderCupons();
+      renderRoletas();
+      renderInfra();
+      setTab(CURRENT_TAB);
+    }
+
+    async function loadAll(forceToast) {
+      const btn = document.getElementById("refreshBtn");
+      const err = document.getElementById("errorBanner");
+      btn.textContent = "...";
+      try {
+        const r = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        DATA = await r.json();
+        err.classList.add("hidden");
+        renderAll();
+        if (forceToast) toast("Painel atualizado!");
+      } catch (e) {
+        err.classList.remove("hidden");
+        err.textContent = "Não foi possível carregar ./data.json (" + (e.message || e) + ").";
+      } finally {
+        btn.textContent = "Atualizar";
+      }
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    loadAll(false);
+  </script>
+</body>
+</html>
