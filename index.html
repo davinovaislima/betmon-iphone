@@ -492,6 +492,25 @@
 
   <!-- TAB 1: VISÃO GERAL OPERACIONAL -->
   <section id="tab-overview" class="panel active">
+    <!-- Painel Operação Cloud & Antigravity 24/7 -->
+    <div class="card" id="cloudOpsCard">
+      <div class="card-hdr">
+        <span class="card-title">Operação Cloud &amp; Antigravity 24/7 (GitHub Actions + VM Azure + Telegram)</span>
+        <span class="badge b-ok" id="cloudOpsBadge">SINCRONIZADO</span>
+      </div>
+      <div class="integ-grid" id="cloudOpsGrid">
+        <div class="integ-card"><span class="kpi-sub">Carregando telemetria cloud...</span></div>
+      </div>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Workflow / Motor Cloud</th><th>Estado</th><th>Conclusão</th><th>Última Execução (BRT)</th><th>Detalhe</th></tr></thead>
+          <tbody id="cloudRunsBody">
+            <tr><td colspan="5" style="color:var(--muted)">Carregando runs do GitHub Actions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Status das Integrações -->
     <div class="card">
       <div class="card-hdr">
@@ -1081,9 +1100,10 @@ let dqItemsCache = [], dqFilterTier = "ALL", timelineFilter = "ALL";
 let cmdIndex = [], cmdSelectedIdx = 0;
 
 const API_ORIGIN = "";
-const API_FALLBACK_ORIGIN = location.hostname.includes("davilima0987")
-  ? "https://betmon-keepalive.lantonny10.workers.dev"
-  : (location.hostname.includes("lantonny10") ? "https://betmon-keepalive.davilima0987.workers.dev" : "");
+const API_FALLBACK_ORIGIN = location.hostname.includes("lantonny10")
+  ? "https://betmon-keepalive.davilima0987.workers.dev"
+  : "";
+const LIVE_WORKER_ORIGIN = "https://betmon-keepalive.davilima0987.workers.dev";
 
 function apiUrl(path, originOverride) {
   const base = originOverride !== undefined ? originOverride : API_ORIGIN;
@@ -1184,13 +1204,28 @@ async function _fetchStaticApi(path) {
   }
   const cleanName = p.replace(/[^a-zA-Z0-9_.-]/g, "");
   const r = await fetch(`./api/${cleanName}.json?t=${Date.now()}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) {
+    if (["cloud-ops", "checkin", "roulettes", "pending", "events"].includes(cleanName)) {
+      return { ok: true, items: [], note: "optional_empty" };
+    }
+    throw new Error(`HTTP ${r.status}`);
+  }
   return r.json();
 }
 
 async function _fetchJsonOnce(path) {
   if (IS_STATIC_HOST && path.includes("/api/")) {
     authRejected = false;
+    if (K && !path.includes("/api/cloud-ops")) {
+      try {
+        const rl = await fetch(`${LIVE_WORKER_ORIGIN}${path}`, {
+          cache: "no-store",
+          headers: { "Authorization": "Bearer " + K, "X-Betmon-Key": K },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (rl.ok) return rl.json();
+      } catch {}
+    }
     return _fetchStaticApi(path);
   }
   let r;
@@ -1882,6 +1917,7 @@ async function refreshAll() {
     ["hidden", "/api/hidden-spins"],
     ["creds", "/api/credentials"],
     ["goals", "/api/goals"],
+    ["cloudOps", "/api/cloud-ops"],
   ];
   const endpoints = [...wave1, ...wave2];
   const settled1 = await Promise.allSettled(wave1.map(([, u]) => getJson(u)));
@@ -1907,6 +1943,40 @@ async function refreshAll() {
     errBanner.textContent = `Degradação parcial: ${failedEps.length} endpoint(s) falharam (${failedEps.slice(0, 4).join(", ")}). Dados anteriores preservados.`;
   } else if (!authRejected) {
     errBanner.style.display = "none";
+  }
+
+  /* 0. Cloud Operations & Antigravity 24/7 */
+  if (resMap.cloudOps && Array.isArray(resMap.cloudOps.cards)) {
+    const co = resMap.cloudOps;
+    const badge = document.getElementById("cloudOpsBadge");
+    if (badge) {
+      badge.textContent = `${co.status_label || "100% ATIVO"} · ${co.updated_brt || "--"}`;
+      badge.className = `badge ${co.all_ok === false ? "b-warn" : "b-ok"}`;
+    }
+    const cg = document.getElementById("cloudOpsGrid");
+    if (cg) {
+      cg.innerHTML = co.cards.map(c => {
+        const cls = c.status === "UP" || c.status === "OK" ? "b-ok" : (c.status === "RUNNING" ? "b-info" : "b-warn");
+        return `<div class="integ-card">
+          <div class="integ-top"><span class="integ-name">${esc(c.name)}</span><span class="badge ${cls}">${esc(c.status)}</span></div>
+          <div class="integ-det" title="${esc(c.detail)}">${esc(c.detail)}</div>
+        </div>`;
+      }).join("");
+    }
+    const rb = document.getElementById("cloudRunsBody");
+    if (rb && Array.isArray(co.runs)) {
+      rb.innerHTML = co.runs.map(r => {
+        const st = String(r.conclusion || r.status || "--").toUpperCase();
+        const cls = st === "SUCCESS" || st === "ACTIVE" ? "b-ok" : (st === "IN_PROGRESS" || st === "QUEUED" ? "b-info" : "b-warn");
+        return `<tr>
+          <td><b>${esc(r.name)}</b></td>
+          <td><span class="badge ${cls}">${esc(r.status || "--")}</span></td>
+          <td class="mono">${esc(r.conclusion || "em execução")}</td>
+          <td class="mono">${esc(r.ts_brt || "--")}</td>
+          <td style="font-size:12px">${esc(r.detail || "--")}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="5">Sem runs registrados.</td></tr>`;
+    }
   }
 
   /* 1. Diagnostics, VM Telemetry, Data Quality, LiteLLM, Staleness, Integrations */
