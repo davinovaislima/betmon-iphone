@@ -1,1 +1,1 @@
-{"ok":false,"erro":"HTTP Error 401: Unauthorized"}
+{"ok":true,"funil":{"recebidos":131,"com_codigo":120,"tentativas":3,"aplicados":0,"invalid":1,"deposit_only":0}}
