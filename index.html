@@ -651,7 +651,7 @@
       </div>
       <div class="card" aria-labelledby="wins-coupons-title">
         <div class="card-hdr">
-          <span class="card-title" id="wins-card-title" aria-label="Extrato Líquido Confirmado do dia">Extrato Líquido Confirmado (/api/wins)</span>
+          <span class="card-title" id="wins-card-title" aria-label="Atividades confirmadas">Atividades confirmadas</span>
           <span class="card-subtitle" id="wins-coupons-title" style="font-size:0.8em;opacity:0.7;margin-left:8px">Aplicações via cupom, freespin, roleta e check-in</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="chip active-chip" data-wins-filter="all" onclick="setWinsFilter('all', this)">Todos</button>
@@ -662,12 +662,12 @@
           </div>
         </div>
         <div class="kpi-sub" id="wins-kpi-bar" style="margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-          <span class="badge b-ok">Confirmados hoje: <span id="wins-today-count">--</span></span>
-          <span class="badge b-info">Confirmados 24h: <span id="wins-24h-count">--</span></span>
+          <span class="badge b-ok">Atividades hoje: <span id="wins-today-count">--</span></span>
+          <span class="badge b-info">Último saldo ganho positivo na amostra: <span id="wins-positive">--</span></span>
           <span class="badge b-muted" id="wins-total-badge">Total: <span id="wins-total-count">--</span></span>
         </div>
         <div id="wins-empty-state" class="kpi-sub" style="padding:12px;color:var(--muted);text-align:center;display:none">
-          Sem confirmações nas últimas 24h. Motivos: <span id="wins-empty-reasons"></span>
+          Sem confirmações na amostra. Motivos: <span id="wins-empty-reasons"></span>
         </div>
         <div class="table-wrap">
           <table><thead><tr><th>Hora</th><th>Casa</th><th>Código / Origem</th><th>Conta</th><th>Prêmio</th></tr></thead><tbody id="wins-preview-body"></tbody></table>
@@ -1712,26 +1712,23 @@ function updateWinsKpis(ws, summary) {
   const duplicatas = summary.duplicatas_agrupadas || 0;
   const motivoSem = summary.motivo_sem_confirmacoes || {};
 
-  // Calcular wins " hoje" e "24h"
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const hojeBrt = new Date(hoje.getTime() - (hoje.getTimezoneOffset() * 60000) + (3 * 3600000)).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const hojeStr = hojeBrt.replace(/\//g, "/");
-
-  const winsHoje = porDia[hojeStr] || 0;
-  const winsOntem = porDia[hojeStr.replace(hojeStr.slice(3, 5), String(parseInt(hojeStr.slice(3, 5)) - 1).padStart(2, '0'))] || 0;
-  const wins24h = winsHoje + winsOntem;
+  const dayKey = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit"
+  }).format(new Date());
+  const winsHoje = porDia[dayKey] ?? 0;
+  // A API ordena do mais recente ao mais antigo e limita a lista.
+  const positive = ws.find(w => w.ts && Number.isFinite(Number(w.saldo_ganho))
+    && Number(w.saldo_ganho) > 0);
+  setText("wins-positive", positive ? positive.ts : "Nenhum na amostra");
 
   setText("wins-total-count", totalWins);
   setText("wins-today-count", winsHoje);
-  setText("wins-24h-count", wins24h);
 
   // Título dinâmico
   const titleEl = document.getElementById("wins-card-title");
-  if (titleEl && totalWins > 0) {
-    let title = "Extrato Líquido Confirmado (/api/wins)";
+  if (titleEl) {
+    let title = "Atividades confirmadas";
     if (winsHoje > 0) title += ` · ${winsHoje} hoje`;
-    if (wins24h > 0 && wins24h !== winsHoje) title += ` · ${wins24h} nas últimas 24h`;
     if (duplicatas > 0) title += ` · ${duplicatas} agrupadas`;
     titleEl.textContent = title;
   }
@@ -1746,7 +1743,7 @@ function updateWinsKpis(ws, summary) {
       if (motivoSem.spins_ok_false > 0) motivos.push(`${motivoSem.spins_ok_false} giros sem rodadas`);
       if (motivoSem.roleta_sem > 0) motivos.push(`${motivoSem.roleta_sem} roletas sem resposta`);
       if (motivoSem.applied_false > 0) motivos.push(`${motivoSem.applied_false} sem aplicação`);
-      reasonsEl.textContent = motivos.length > 0 ? motivos.join(", ") : "sem confirmações nas últimas 24h";
+      reasonsEl.textContent = motivos.length > 0 ? motivos.join(", ") : "sem confirmações na amostra";
       emptyState.style.display = "block";
       document.getElementById("wins-preview-body").innerHTML = "";
     } else {
