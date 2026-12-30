@@ -1,1 +1,1 @@
-{"ok":true,"port":18118,"listening":false,"active_connections":0,"zombie_sshd_count":0,"status":"offline","checked_at":"2026-12-30T00:16:35.425625-03:00"}
+{"ok":true,"port":18118,"listening":true,"active_connections":20,"zombie_sshd_count":0,"status":"healthy","checked_at":"2026-12-30T11:05:44.049296-03:00"}

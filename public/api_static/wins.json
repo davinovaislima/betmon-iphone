@@ -1,1 +1,1 @@
-{"ok":true,"count":0,"wins":[],"items":[],"summary":{"total":0,"por_dia":{},"duplicatas_agrupadas":0,"motivo_sem_confirmacoes":{"codigos_expirados_ou_esgotados":1}}}
+{"ok":false,"erro":"HTTP Error 401: Unauthorized"}
