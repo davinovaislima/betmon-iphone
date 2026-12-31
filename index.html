@@ -220,8 +220,8 @@
     padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
   }
   .integ-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .integ-name { font-weight: 700; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .integ-det { font-size: 11px; color: var(--muted); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .integ-name { font-weight: 700; font-size: 12.5px; line-height: 1.35; word-break: break-word; }
+  .integ-det { font-size: 11px; color: var(--muted); font-family: var(--mono); line-height: 1.4; word-break: break-word; }
 
   .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 9px; }
   .svc {
@@ -373,10 +373,25 @@
   .badge.b-muted { box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
   /* Títulos de cards com aria-label */
   .card[aria-labelledby], .card-title { scroll-margin-top: 80px; }
+  /* Alinhamento responsivo completo (desktop estreito / tablet / iPhone) */
+  .tabs-wrap { overflow-x: visible; }
+  .tabs { flex-wrap: wrap; min-width: 0; }
+  .card-hdr { flex-wrap: wrap; }
+  td { word-break: break-word; }
+  td.mono { white-space: nowrap; }
+  @media (max-width: 1120px) {
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    th, td { padding: 7px 8px; font-size: 11.5px; }
+    td.mono { white-space: normal; word-break: break-all; }
+  }
 </style>
 </head>
 <body>
-<div id="betmon-unified-switcher" style="position:sticky;top:0;z-index:99999;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="./index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">⚡ Central Operacional (11 Abas)</a><a href="./cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="./public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📊 Painel /public Original (101KB)</a><a href="./mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
+<div id="betmon-unified-switcher" style="position:sticky;top:0;z-index:99999;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="./index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">⚡ Central Operacional (11 Abas)</a><a href="./cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="./public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📊 Painel /public Original (101KB)</a><a href="./mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
@@ -917,7 +932,7 @@
       <div class="card">
         <div class="card-hdr"><span class="card-title">Histórico Verificado de Aplicações (/api/wins)</span></div>
         <div class="table-wrap" style="max-height:520px;overflow-y:auto">
-          <table><thead><tr><th>Hora</th><th>Casa</th><th>Código</th><th>Origem</th><th>Prêmio</th></tr></thead><tbody id="winsBody"></tbody></table>
+          <table><thead><tr><th>Hora</th><th>Casa</th><th>Código / Origem</th><th>Conta</th><th>Prêmio</th></tr></thead><tbody id="winsBody"></tbody></table>
         </div>
       </div>
     </div>
@@ -936,6 +951,10 @@
           <select id="houseFilter" onchange="renderHouses()">
             <option value="all">Todos status</option>
             <option value="OK">OK</option>
+            <option value="sem_exp">OK (sessão opaca)</option>
+            <option value="PARCIAL">PARCIAL</option>
+            <option value="EXPIRADO">EXPIRADO</option>
+            <option value="SEM TOKEN">SEM TOKEN</option>
             <option value="SALDO_FALHA">SALDO_FALHA</option>
             <option value="CLOUDFLARE_WAF">WAF</option>
           </select>
@@ -1569,7 +1588,7 @@ function getBankOverride() {
 
 function normalizeBankRow(c, idx) {
   const dominio = c.dominio || c.house || c.domain || "-";
-  const conta = maskEmail(c.conta || c.account || "-");
+  const conta = maskEmail(c.conta || c.login || c.usuario || c.account || "principal");
   const semMedicao = Boolean(c.sem_medicao);
   const saldo = Number(c.saldo_brl ?? c.brl ?? c.balance ?? 0);
   const bonus = Number(c.bonus_brl ?? c.bonus ?? 0);
@@ -1662,7 +1681,7 @@ function renderBalances() {
   const onlyMin = Boolean(document.getElementById("balancesOnlyWithdrawable")?.checked);
   const enriched = balancesData.map((a, idx) => {
     const dom = a.dominio || a.house || a.domain || "-";
-    const conta = maskEmail(a.conta || a.account || "-");
+    const conta = maskEmail(a.conta || a.login || a.usuario || a.account || "principal");
     const brl = Number(a.brl ?? a.balance ?? 0);
     const bonus = Number(a.bonus ?? 0);
     const minReq = Number(a.saque_minimo_brl ?? 30);
@@ -1702,7 +1721,7 @@ function renderWinsFull(wins) {
   if (!tbody) return;
   const filtered = wins.filter(w => matchWinsSource(w, winsFilter));
   tbody.innerHTML = filtered.slice(0, 80).map(w =>
-    `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code || w.source || "-")}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
+    `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
   ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada com este filtro.</td></tr>`;
 }
 
@@ -2057,7 +2076,7 @@ async function refreshAll() {
     // KPI Overview (para abas anteriores)
     setText("kpiConfirmed", `${cConf} confirmados`);
     setText("kpiConfirmedSub", `${cAmb} ambíguos · ${cInv} inválidos · -${dq.duplicates_eliminated ?? 0} dups`);
-    setText("kpiDqBadge", `-${dq.duplicates_eliminated ?? 0} DUPS`);
+    setText("kpiDqBadge", `${dq.duplicates_eliminated ?? 0} FILTRADOS`);
     document.getElementById("kpiDqBadge").className = "badge b-info";
     document.getElementById("kpiDqBar").style.width = `${Math.min(100, Math.round((cConf / cTot) * 100) + 12)}%`;
 
@@ -2280,7 +2299,7 @@ async function refreshAll() {
   if (resMap.coupons) {
     const qs = resMap.coupons.quality_summary || {};
     if (qs.duplicates_eliminated != null) {
-      setText("couponsDedupBadge", `${qs.unique_records || 0} únicos (-${qs.duplicates_eliminated} dups)`);
+      setText("couponsDedupBadge", `${qs.unique_records || 0} únicos (${qs.duplicates_eliminated} filtrados)`);
     }
     const items = resMap.coupons.items || [];
     document.getElementById("couponsBody").innerHTML = items.slice(0, 50).map(c => {
@@ -2307,18 +2326,28 @@ async function refreshAll() {
     const tbodyWins = document.getElementById("winsBody");
     if (tbodyWins) {
       tbodyWins.innerHTML = ws.slice(0, 80).map(w =>
-        `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code || w.source || "-")}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
+        `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
       ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada registrada.</td></tr>`;
     }
   }
 
   /* 8. Hidden Spins, Creds & Orchestrator summary */
   if (resMap.hidden) {
-    const hs = resMap.hidden.items || resMap.hidden.accounts || [];
-    setText("hiddenSpinsSummary", `Última varredura: ${resMap.hidden.updated_at || "--"} · ${hs.length} registro(s) com bônus/giros detectados`);
-    document.getElementById("hiddenSpinsBody").innerHTML = hs.slice(0, 60).map(h =>
-      `<tr><td class="mono">${esc(maskEmail(h.account || h.house || "-"))}</td><td>${esc(h.engine || "-")}</td><td class="mono">R$ ${Number(h.brl || 0).toFixed(2)}</td><td>${esc(JSON.stringify(h.bonuses || h.games || h.detail || "-").slice(0, 120))}</td></tr>`
-    ).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhum giro pendente no momento.</td></tr>`;
+    const allHs = resMap.hidden.itens || resMap.hidden.items || resMap.hidden.accounts || [];
+    const posHs = allHs.filter(h => (Array.isArray(h.giros_ocultos) && h.giros_ocultos.length > 0) || h.email_bonus || Number(h.saldo_bonus || 0) > 0 || Number(h.cashback || 0) > 0 || h.bonuses || h.games);
+    const scanTs = resMap.hidden.horario || (resMap.hidden.gerado_em ? String(resMap.hidden.gerado_em).slice(0, 19).replace("T", " ") : null) || resMap.hidden.updated_at || "--";
+    const totalScanned = resMap.hidden.contas_varridas ?? allHs.length;
+    const totalDetected = resMap.hidden.contas_com_giros_ou_bonus ?? posHs.length;
+    setText("hiddenSpinsSummary", `Última varredura: ${scanTs} · ${totalScanned} contas varridas · ${totalDetected} com bônus/giros detectados`);
+    document.getElementById("hiddenSpinsBody").innerHTML = posHs.slice(0, 80).map(h => {
+      const parts = [];
+      if (Number(h.saldo_bonus || 0) > 0) parts.push(`Bônus R$ ${Number(h.saldo_bonus).toFixed(2)}`);
+      if (Array.isArray(h.giros_ocultos) && h.giros_ocultos.length) parts.push(`Giros: ${JSON.stringify(h.giros_ocultos).slice(0, 80)}`);
+      if (h.email_bonus) parts.push(`Email: ${String(h.email_bonus).slice(0, 60)}`);
+      if (Number(h.cashback || 0) > 0) parts.push(`Cashback R$ ${Number(h.cashback).toFixed(2)}`);
+      if (!parts.length && (h.bonuses || h.games || h.detail)) parts.push(JSON.stringify(h.bonuses || h.games || h.detail).slice(0, 90));
+      return `<tr><td class="mono">${esc(maskEmail(h.conta || h.account || h.dominio || h.house || "-"))}</td><td>${esc(h.engine || "-")}</td><td class="mono">R$ ${Number(h.saldo_brl ?? h.brl ?? 0).toFixed(2)}</td><td>${esc(parts.join(" · ") || "-")}</td></tr>`;
+    }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhum giro ou bônus pendente no momento.</td></tr>`;
   }
 
   if (resMap.creds) {
