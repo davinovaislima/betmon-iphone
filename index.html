@@ -390,7 +390,8 @@
   .svc-name { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; word-break: break-word; min-width: 140px; flex: 1; }
   td { word-break: normal; overflow-wrap: normal; }
   td.mono { white-space: nowrap; }
-  td.prize-cell { min-width: 110px; white-space: normal; word-break: break-word; font-weight: 600; color: var(--green); }
+  td.prize-cell { min-width: 72px; white-space: normal; word-break: break-word; font-weight: 700; color: var(--green); }
+  @media (max-width: 640px) { .wins-col-ts, .wins-col-house, .wins-col-src, .wins-col-acc, td.prize-cell { font-size: 10.5px; padding: 6px 4px; white-space: normal !important; word-break: break-word; } }
   @media (max-width: 1120px) {
     .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
     .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -670,8 +671,8 @@
       <div class="svc-grid" id="proModulesGrid"></div>
     </div>
 
-    <!-- Últimos Ciclos + Ganhos Confirmados -->
-    <div class="grid-2">
+    <!-- Últimos Ciclos + Ganhos Confirmados (Largura Total p/ Zero Corte em Prêmio) -->
+    <div>
       <div class="card" aria-labelledby="cycles-title">
         <div class="card-hdr"><span class="card-title" id="cycles-title">Últimos Ciclos do Motor de Automação</span></div>
         <div class="table-wrap">
@@ -934,7 +935,7 @@
 
   <!-- TAB 5: CUPONS & RESULTADOS -->
   <section id="tab-coupons" class="panel">
-    <div class="grid-2">
+    <div>
       <div class="card">
         <div class="card-hdr">
           <span class="card-title">Feed Deduplicado (/api/coupons)</span>
@@ -1736,7 +1737,7 @@ function renderWinsFull(wins) {
   if (!tbody) return;
   const filtered = wins.filter(w => matchWinsSource(w, winsFilter));
   tbody.innerHTML = filtered.slice(0, 80).map(w =>
-    `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(String(w.account || "principal").includes(":") ? String(w.account).split(":").slice(1).join(":") : (w.account || "principal")))}</td><td class="prize-cell">${esc(w.prize || "-")}</td></tr>`
+    `<tr><td class="mono wins-col-ts" title="${esc(w.ts || "-")}">${esc(String(w.ts || "-").slice(0, 11))}</td><td class="mono wins-col-house"><b>${esc(w.house || "-")}</b></td><td class="mono wins-col-src">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono wins-col-acc">${esc(maskEmail(String(w.account || "principal").includes(":") ? String(w.account).split(":").slice(1).join(":") : (w.account || "principal")).replace(/@gmail\.com$/i, "@gmail"))}</td><td class="prize-cell">${esc(w.prize || "-")}</td></tr>`
   ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada com este filtro.</td></tr>`;
 }
 
@@ -2342,7 +2343,7 @@ async function refreshAll() {
     const tbodyWins = document.getElementById("winsBody");
     if (tbodyWins) {
       tbodyWins.innerHTML = ws.slice(0, 80).map(w =>
-        `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(String(w.account || "principal").includes(":") ? String(w.account).split(":").slice(1).join(":") : (w.account || "principal")))}</td><td class="prize-cell">${esc(w.prize || "-")}</td></tr>`
+        `<tr><td class="mono wins-col-ts" title="${esc(w.ts || "-")}">${esc(String(w.ts || "-").slice(0, 11))}</td><td class="mono wins-col-house"><b>${esc(w.house || "-")}</b></td><td class="mono wins-col-src">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono wins-col-acc">${esc(maskEmail(String(w.account || "principal").includes(":") ? String(w.account).split(":").slice(1).join(":") : (w.account || "principal")).replace(/@gmail\.com$/i, "@gmail"))}</td><td class="prize-cell">${esc(w.prize || "-")}</td></tr>`
       ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada registrada.</td></tr>`;
     }
   }
