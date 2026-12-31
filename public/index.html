@@ -258,9 +258,13 @@ td.mono, th.mono{font-variant-numeric:tabular-nums;text-align:right}
 .flex{gap:var(--space-md);display:flex;flex-wrap:wrap;align-items:center}
   :root { color-scheme: dark; }
   html, body { max-width: 100%; overflow-x: hidden; }
-  .header { max-width: 100%; height: auto !important; min-height: var(--header-h); flex-wrap: wrap; gap: 8px; padding: 8px 12px !important; box-sizing: border-box; }
-  .header-title h1 { font-size: 14px !important; }
-  .badge-pill { font-size: 10px !important; padding: 3px 7px !important; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-shell, .main-grid, .content { max-width: 100vw; overflow-x: hidden; box-sizing: border-box; }
+  .header { width: 100% !important; max-width: 100vw !important; height: auto !important; min-height: 54px; flex-wrap: nowrap !important; gap: 6px !important; padding: 8px 10px !important; box-sizing: border-box; }
+  .header-left { min-width: 0; flex: 1; gap: 6px !important; }
+  .header-title { font-size: 13.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .header-title small { display: none; }
+  .header-actions { flex-shrink: 0; gap: 6px !important; }
+  .badge-pill { font-size: 10px !important; padding: 3px 7px !important; max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 </head>
 <body>

@@ -673,8 +673,8 @@
             <span class="kpi-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
             <span class="kpi-label">Saldo real mapeado</span>
           </div>
-          <div class="kpi-value">R$ 398,76</div>
-          <div class="kpi-foot">Bônus <strong>R$ 71,69</strong> · Cashback <strong>R$ 0,00</strong></div>
+          <div class="kpi-value" id="cirRealBrl">R$ 338,81</div>
+          <div class="kpi-foot" id="cirBonusFoot">Bônus <strong>R$ 72,05</strong> · Cashback <strong>R$ 0,00</strong></div>
           <div class="kpi-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </article>
         <article class="kpi tone-cyan">
@@ -2267,6 +2267,15 @@ setInterval(srRender, 1000);
       renderHistory(data.redemption_history);
       renderSpinLogs(data.spin_logs);
       markEmptyTables();
+      const _bal = data.balances || {};
+      const _rBrl = _bal.real_brl ?? data.total_brl;
+      if (_rBrl != null) setText('cirRealBrl', 'R$ ' + Number(_rBrl).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+      const _bFoot = document.getElementById('cirBonusFoot');
+      if (_bFoot && (_bal.bonus_brl != null || data.total_bonus != null)) {
+        const _bon = Number(_bal.bonus_brl ?? data.total_bonus ?? 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        const _cb = Number(_bal.cashback_brl ?? 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        _bFoot.innerHTML = `Bônus <strong>R$ ${_bon}</strong> · Cashback <strong>R$ ${_cb}</strong>`;
+      }
       setText('detectedCount', String((data.coupons || []).length));
       setText('historyCount', String((data.redemption_history || []).length));
       const stale = Object.values(data.sources || {}).some(source => source.state !== 'live');
