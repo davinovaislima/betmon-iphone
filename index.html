@@ -377,7 +377,7 @@
   .tabs-wrap { overflow-x: visible; }
   .tabs { flex-wrap: wrap; min-width: 0; }
   .card-hdr { flex-wrap: wrap; }
-  td { word-break: break-word; }
+  td { word-break: normal; overflow-wrap: break-word; }
   td.mono { white-space: nowrap; }
   @media (max-width: 1120px) {
     .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
@@ -2075,7 +2075,7 @@ async function refreshAll() {
 
     // KPI Overview (para abas anteriores)
     setText("kpiConfirmed", `${cConf} confirmados`);
-    setText("kpiConfirmedSub", `${cAmb} ambíguos · ${cInv} inválidos · -${dq.duplicates_eliminated ?? 0} dups`);
+    setText("kpiConfirmedSub", `${cAmb} ambíguos · ${cInv} inválidos · ${dq.duplicates_eliminated ?? 0} filtrados`);
     setText("kpiDqBadge", `${dq.duplicates_eliminated ?? 0} FILTRADOS`);
     document.getElementById("kpiDqBadge").className = "badge b-info";
     document.getElementById("kpiDqBar").style.width = `${Math.min(100, Math.round((cConf / cTot) * 100) + 12)}%`;
@@ -2225,7 +2225,7 @@ async function refreshAll() {
     const rSum = dr.summary || {};
     const okToday = Number(rSum.OK || 0), failToday = Number(rSum.FALHA || 0);
     setText("kpiRoulOk", `${okToday} roletas OK`);
-    setText("kpiRoulSub", `${failToday} falhas hoje · ${housesData.length || "--"} casas ativas`);
+    setText("kpiRoulSub", `${failToday} falhas hoje · ${(housesData.length || (resMap.houses && (resMap.houses.houses || []).length) || "--")} casas ativas`);
     setText("kpiRoulBadge", failToday === 0 ? "0 FALHAS" : `${failToday} FALHAS`);
     document.getElementById("kpiRoulBadge").className = `badge ${failToday === 0 ? "b-ok" : "b-warn"}`;
 
@@ -2342,10 +2342,20 @@ async function refreshAll() {
     document.getElementById("hiddenSpinsBody").innerHTML = posHs.slice(0, 80).map(h => {
       const parts = [];
       if (Number(h.saldo_bonus || 0) > 0) parts.push(`Bônus R$ ${Number(h.saldo_bonus).toFixed(2)}`);
-      if (Array.isArray(h.giros_ocultos) && h.giros_ocultos.length) parts.push(`Giros: ${JSON.stringify(h.giros_ocultos).slice(0, 80)}`);
-      if (h.email_bonus) parts.push(`Email: ${String(h.email_bonus).slice(0, 60)}`);
+      if (Array.isArray(h.giros_ocultos) && h.giros_ocultos.length) {
+        const gTxt = h.giros_ocultos.map(g => typeof g === "object" && g ? (g.detalhe || g.game || g.origem || "giros") : String(g)).join("; ");
+        parts.push(`Giros: ${gTxt.slice(0, 90)}`);
+      }
+      if (h.email_bonus) {
+        if (typeof h.email_bonus === "object") {
+          const pz = Array.isArray(h.email_bonus.prizes) ? h.email_bonus.prizes.map(p => p.amount ? `R$ ${p.amount}` : (p.type || "bônus")).join("+") : "";
+          parts.push(`Email bônus${pz ? ": " + pz : ""}${h.email_bonus.received ? " (recebido)" : " (elegível)"}`);
+        } else {
+          parts.push(`Email: ${String(h.email_bonus).slice(0, 60)}`);
+        }
+      }
       if (Number(h.cashback || 0) > 0) parts.push(`Cashback R$ ${Number(h.cashback).toFixed(2)}`);
-      if (!parts.length && (h.bonuses || h.games || h.detail)) parts.push(JSON.stringify(h.bonuses || h.games || h.detail).slice(0, 90));
+      if (!parts.length && (h.bonuses || h.games || h.detail)) parts.push(String(typeof (h.bonuses || h.games || h.detail) === "object" ? JSON.stringify(h.bonuses || h.games || h.detail) : (h.bonuses || h.games || h.detail)).slice(0, 90));
       return `<tr><td class="mono">${esc(maskEmail(h.conta || h.account || h.dominio || h.house || "-"))}</td><td>${esc(h.engine || "-")}</td><td class="mono">R$ ${Number(h.saldo_brl ?? h.brl ?? 0).toFixed(2)}</td><td>${esc(parts.join(" · ") || "-")}</td></tr>`;
     }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhum giro ou bônus pendente no momento.</td></tr>`;
   }
