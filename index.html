@@ -373,20 +373,34 @@
   .badge.b-muted { box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
   /* Títulos de cards com aria-label */
   .card[aria-labelledby], .card-title { scroll-margin-top: 80px; }
-  /* Alinhamento responsivo completo (desktop estreito / tablet / iPhone) */
+  /* Alinhamento responsivo completo + tema escuro de scrollbars (desktop / tablet / iPhone) */
+  :root, html[data-theme="dark"] { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.28) transparent; }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
   .tabs-wrap { overflow-x: visible; }
   .tabs { flex-wrap: wrap; min-width: 0; }
   .card-hdr { flex-wrap: wrap; }
-  td { word-break: normal; overflow-wrap: break-word; }
+  .brand-txt small { white-space: normal; line-height: 1.35; }
+  .kpi-top { flex-wrap: wrap; }
+  .badge { max-width: 100%; white-space: normal; line-height: 1.3; }
+  .svc { flex-wrap: wrap; gap: 6px; height: auto !important; }
+  .svc-name { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; word-break: break-word; min-width: 140px; flex: 1; }
+  td { word-break: normal; overflow-wrap: normal; }
   td.mono { white-space: nowrap; }
+  td.prize-cell { min-width: 110px; white-space: normal; word-break: break-word; font-weight: 600; color: var(--green); }
   @media (max-width: 1120px) {
     .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
     .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { padding: 10px; }
+    .kpi-top .badge { font-size: 9.5px; padding: 2px 6px; }
     th, td { padding: 7px 8px; font-size: 11.5px; }
-    td.mono { white-space: normal; word-break: break-all; }
+    td.mono { white-space: nowrap; }
   }
 </style>
 </head>
@@ -550,7 +564,7 @@
             <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Cupons Avaliados</span>
             <span class="legend-item"><span class="legend-swatch" style="background:var(--amber)"></span>Limites/Outros</span>
           </div>
-          <div id="hourlySvgContainer" style="width:100%;height:175px"></div>
+          <div id="hourlySvgContainer" style="width:100%;min-height:145px"></div>
         </div>
       </div>
 
@@ -593,10 +607,10 @@
       <div class="card">
         <div class="card-hdr">
           <span class="card-title">Saúde dos Serviços &amp; Timers Systemd (Tempo Real)</span>
-          <div style="display:flex;gap:6px">
-            <button class="chip active-chip" id="diagBtnSvcs" onclick="showDiagPane('svcs')">Alertas de serviços e timers (<span id="diagDownCount">0</span>)</button>
-            <button class="chip" id="diagBtnRoulettes" onclick="showDiagPane('roulettes')">Roletas (<span id="diagRouletteCount">0</span>)</button>
-            <button class="chip" id="diagBtnCoupons" onclick="showDiagPane('coupons')">Motivos API (<span id="diagCouponCount">0</span>)</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="chip active-chip" style="white-space:nowrap" id="diagBtnSvcs" onclick="showDiagPane('svcs')">Alertas de serviços e timers (<span id="diagDownCount">0</span>)</button>
+            <button class="chip" style="white-space:nowrap" id="diagBtnRoulettes" onclick="showDiagPane('roulettes')">Roletas (<span id="diagRouletteCount">0</span>)</button>
+            <button class="chip" style="white-space:nowrap" id="diagBtnCoupons" onclick="showDiagPane('coupons')">Motivos API (<span id="diagCouponCount">0</span>)</button>
           </div>
         </div>
 
@@ -677,8 +691,9 @@
           </div>
         </div>
         <div class="kpi-sub" id="wins-kpi-bar" style="margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <span class="badge b-ok">Varredura ao vivo: <span id="wins-live-scan">--</span></span>
           <span class="badge b-ok">Atividades hoje: <span id="wins-today-count">--</span></span>
-          <span class="badge b-info">Último saldo ganho positivo na amostra: <span id="wins-positive">--</span></span>
+          <span class="badge b-info">Último ganho R$&gt;0: <span id="wins-positive">--</span></span>
           <span class="badge b-muted" id="wins-total-badge">Total: <span id="wins-total-count">--</span></span>
         </div>
         <div id="wins-empty-state" class="kpi-sub" style="padding:12px;color:var(--muted);text-align:center;display:none">
@@ -1360,7 +1375,7 @@ function renderHourlySvg(hourly) {
       </g>`;
   }).join("");
 
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" preserveAspectRatio="xMidYMid meet">
     <line x1="0" y1="${H - padB}" x2="${W}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="1"/>
     ${bars}
   </svg>`;
@@ -1721,7 +1736,7 @@ function renderWinsFull(wins) {
   if (!tbody) return;
   const filtered = wins.filter(w => matchWinsSource(w, winsFilter));
   tbody.innerHTML = filtered.slice(0, 80).map(w =>
-    `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
+    `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(String(w.account || "principal").includes(":") ? String(w.account).split(":").slice(1).join(":") : (w.account || "principal")))}</td><td class="prize-cell">${esc(w.prize || "-")}</td></tr>`
   ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada com este filtro.</td></tr>`;
 }
 
@@ -1740,6 +1755,7 @@ function updateWinsKpis(ws, summary) {
     && Number(w.saldo_ganho) > 0);
   setText("wins-positive", positive ? positive.ts : "Nenhum na amostra");
 
+  setText("wins-live-scan", new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date()) + " BRT");
   setText("wins-total-count", totalWins);
   setText("wins-today-count", winsHoje);
 
@@ -2256,7 +2272,7 @@ async function refreshAll() {
   if (resMap.cycles) {
     const cycs = resMap.cycles.cycles || [];
     document.getElementById("cyclesBody").innerHTML = cycs.slice(0, 6).map(c =>
-      `<tr><td class="mono">${esc(c.file)}</td><td class="mono">${esc(c.tested ?? 0)}</td><td class="mono"><b>${esc(c.applied ?? 0)}</b></td><td class="mono">${esc(c.deposit_only ?? 0)}</td><td class="mono">${esc(c.invalid ?? 0)}</td></tr>`
+      `<tr><td class="mono">${esc(String(c.file || c.ts || "-").replace(/^cycle_(\d+)_\d{8}_(\d{2})(\d{2}).*$/, "#$1 ($2:$3 UTC)"))}</td><td class="mono">${esc(c.tested ?? 0)}</td><td class="mono"><b>${esc(c.applied ?? 0)}</b></td><td class="mono">${esc(c.deposit_only ?? 0)}</td><td class="mono">${esc(c.invalid ?? 0)}</td></tr>`
     ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Sem ciclos recentes.</td></tr>`;
   }
 
@@ -2326,7 +2342,7 @@ async function refreshAll() {
     const tbodyWins = document.getElementById("winsBody");
     if (tbodyWins) {
       tbodyWins.innerHTML = ws.slice(0, 80).map(w =>
-        `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(w.account || "principal"))}</td><td class="mono">${esc(w.prize || "-")}</td></tr>`
+        `<tr><td class="mono">${esc(String(w.ts || "-").slice(0, 16))}</td><td class="mono"><b>${esc(w.house || "-")}</b></td><td class="mono">${esc(w.code && w.source && w.code !== w.source ? `${w.code} (${w.source})` : (w.code || w.source || "-"))}</td><td class="mono">${esc(maskEmail(String(w.account || "principal").includes(":") ? String(w.account).split(":").slice(1).join(":") : (w.account || "principal")))}</td><td class="prize-cell">${esc(w.prize || "-")}</td></tr>`
       ).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma aplicação confirmada registrada.</td></tr>`;
     }
   }
