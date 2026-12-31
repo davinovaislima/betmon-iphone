@@ -858,9 +858,9 @@
           <option value="betmon-quality-gates">betmon-quality-gates</option>
           <option value="betmon-roulette">betmon-roulette</option>
           <option value="betmon-checkin">betmon-checkin</option>
-          <option value="betmon-coupon-guesser">betmon-coupon-guesser</option>
+          <option value="betmon-guesser">betmon-guesser</option>
           <option value="spin-collector">spin-collector</option>
-          <option value="cross-apply">cross-apply</option>
+          <option value="betmon-cross-apply">betmon-cross-apply</option>
           <option value="token-healer">token-healer</option>
           <option value="betmon-saldos">betmon-saldos</option>
         </select>
@@ -917,7 +917,7 @@
       <div class="card">
         <div class="card-hdr"><span class="card-title">Histórico Verificado de Aplicações (/api/wins)</span></div>
         <div class="table-wrap" style="max-height:520px;overflow-y:auto">
-          <table><thead><tr><th>Hora</th><th>Casa</th><th>Código</th><th>Origem</th><th>Conta</th><th>Prêmio</th></tr></thead><tbody id="winsBody"></tbody></table>
+          <table><thead><tr><th>Hora</th><th>Casa</th><th>Código</th><th>Origem</th><th>Prêmio</th></tr></thead><tbody id="winsBody"></tbody></table>
         </div>
       </div>
     </div>
@@ -946,7 +946,7 @@
       </div>
       <div class="card">
         <div class="card-hdr">
-          <span class="card-title">Saldos Medidas (/api/balances)</span>
+          <span class="card-title">Saldos Medidos (/api/balances)</span>
           <button class="chip" onclick="exportBalancesCsv()">Exportar CSV</button>
         </div>
         <div class="toolbar">
@@ -1556,7 +1556,7 @@ function renderHouses() {
     const rawSt = h.last_status || h.status || "-";
     const st = rawSt === "sem_exp" && h.token ? "OK (sessão opaca)" : rawSt;
     const cls = (rawSt === "OK" || (rawSt === "sem_exp" && h.token)) ? "b-ok" : (rawSt.includes("WAF") ? "b-warn" : "b-info");
-    return `<tr><td class="mono">${esc(h.domain || h.house)}</td><td>${esc(h.engine || "-")}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td class="mono">${esc(h.last_ok || "-")}</td></tr>`;
+    return `<tr><td class="mono">${esc(h.domain || h.house)}</td><td>${esc(h.engine || "-")}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td class="mono">${esc((v => { const n = Number(v); if (Number.isFinite(n) && n > 1e9) return new Date(n * 1000).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); return v || "-"; })(h.last_ok))}</td></tr>`;
   }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhuma casa encontrada.</td></tr>`;
 }
 
@@ -2251,7 +2251,7 @@ async function refreshAll() {
     });
     setText("expiredCountBadge", `${bad.length} com alerta`);
     document.getElementById("expiredBody").innerHTML = bad.slice(0, 120).map(h =>
-      `<tr><td class="mono">${esc(h.domain || h.house)}</td><td>${esc(h.engine || "-")}</td><td><span class="badge b-warn">${esc(h.last_status || "-")}</span></td><td class="mono">${esc(h.last_ok || "-")}</td></tr>`
+      `<tr><td class="mono">${esc(h.domain || h.house)}</td><td>${esc(h.engine || "-")}</td><td><span class="badge b-warn">${esc(h.last_status || "-")}</span></td><td class="mono">${esc((v => { const n = Number(v); if (Number.isFinite(n) && n > 1e9) return new Date(n * 1000).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); return v || "-"; })(h.last_ok))}</td></tr>`
     ).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhuma casa com erro reportado.</td></tr>`;
   }
 
@@ -2332,8 +2332,8 @@ async function refreshAll() {
 
   /* Auxiliary logs when tab-modules active */
   if (document.getElementById("tab-modules")?.classList.contains("active")) {
-    loadExtraLog("betmon-coupon-guesser", "guesserLiveBox");
-    loadExtraLog("cross-apply", "crossLiveBox");
+    loadExtraLog("betmon-guesser", "guesserLiveBox");
+    loadExtraLog("betmon-cross-apply", "crossLiveBox");
   }
 
   /* Update connection indicator */
