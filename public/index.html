@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>(function(){
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    const raw = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    try {
+      const u = new URL(raw, location.href);
+      if (u.pathname.includes('/api/public/')) {
+        const slug = u.pathname.split('/api/public/')[1].replace(/[^a-zA-Z0-9_-]/g, '');
+        return _origFetch('./api_static/' + slug + '.json?t=' + Date.now(), {cache:'no-store'});
+      }
+    } catch(e) {}
+    return _origFetch(input, init);
+  };
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>monitor · Painel Público</title>
+<style>
+:root{
+  --bg:#0a0c0f;--card:#12161c;--card2:#181e26;--line:#26303c;--txt:#eef2f7;--dim:#8a98ad;
+  --ok:#1ec97b;--warn:#f0b040;--bad:#f5625c;--blue:#58a8ff;--info:#58a8ff;--mut:#92a3b8;
+  --radius:14px;--shadow:0 8px 32px rgba(0,0,0,.4);--shadow-sm:0 2px 8px rgba(0,0,0,.3);--shadow-lg:0 16px 48px rgba(0,0,0,.5);--header-h:64px;--sidebar-w:260px;
+  --space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;
+  --fs-xs:10px;--fs-sm:11.5px;--fs-base:13.5px;--fs-lg:16px;--fs-xl:20px;--fs-2xl:28px;--fs-3xl:36px;
+  --transition:150ms ease;
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-size:var(--fs-base);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:var(--fs-xs)}
+.dim{color:var(--dim)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Layout */
+.app-shell{display:grid;grid-template-rows:var(--header-h) 1fr;min-height:100vh}
+
+/* Header */
+.header{
+  position:sticky;top:0;z-index:100;height:var(--header-h);
+  background:rgba(10,12,15,.92);backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--space-lg);gap:var(--space-md);
+}
+.header-left{display:flex;align-items:center;gap:var(--space-md)}
+.header-title{font-size:var(--fs-lg);font-weight:650;letter-spacing:-.3px;display:flex;align-items:center;gap:var(--space-sm)}
+.header-title small{color:var(--dim);font-weight:400;font-size:var(--fs-xs);margin-top:1px}
+.header-actions{display:flex;align-items:center;gap:var(--space-sm)}
+.badge-pill{font-size:var(--fs-xs);font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+
+/* Sidebar */
+.main-grid{display:grid;grid-template-columns:var(--sidebar-w) 1fr}
+.sidebar{
+  position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));
+  background:var(--card);border-right:1px solid var(--line);
+  padding:var(--space-lg) var(--space-md);overflow-y:auto;
+  display:flex;flex-direction:column;gap:var(--space-lg)
+}
+.sidebar-section{display:flex;flex-direction:column;gap:var(--space-xs)}
+.sidebar-label{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);padding:0 var(--space-xs)}
+.nav-link{
+  display:flex;align-items:center;gap:var(--space-sm);
+  padding:10px 12px;border-radius:10px;color:var(--txt);
+  background:transparent;border:none;font-size:var(--fs-sm);font-weight:500;
+  cursor:pointer;text-align:left;width:100%;transition:background var(--transition),color var(--transition)
+}
+.nav-link:hover{background:var(--card2)}
+.nav-link.active{background:var(--blue);color:#0a0c0f}
+.nav-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nav-icon{width:20px;height:20px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:var(--fs-xs);font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--dim)}
+
+/* Mobile drawer */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--card);border-top:1px solid var(--line);padding:var(--space-sm) var(--space-md);safe-area-inset-bottom:env(safe-area-inset-bottom)}
+.mobile-nav-inner{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-xs);max-width:100%}
+.mobile-nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:transparent;border:none;color:var(--dim);font-size:var(--fs-xs);cursor:pointer;transition:all var(--transition)}
+.mobile-nav-btn:hover,.mobile-nav-btn.active{background:var(--card2);color:var(--blue)}
+.mobile-nav-btn svg{width:22px;height:22px}
+.mobile-nav-btn span{font-size:9px;font-weight:600}
+
+/* Content */
+.content{padding:var(--space-xl);max-width:1400px;margin:0 auto;width:100%}
+.page{display:none}
+.page.active{display:block;animation:fadeIn var(--transition)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* KPI Grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-md);margin-bottom:var(--space-xl)}
+.kpi-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--space-lg);
+  position:relative;overflow:hidden;transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition)
+}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--mut)}
+.kpi-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--blue))}
+.kpi-card.ok::before{background:var(--ok)}
+.kpi-card.warn::before{background:var(--warn)}
+.kpi-card.bad::before{background:var(--bad)}
+.kpi-card.blue::before{background:var(--blue)}
+.kpi-card.info::before{background:var(--info)}
+
+/* Better KPI layout */
+.kpi-label{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:var(--space-xs);display:flex;align-items:center;gap:var(--space-xs)}
+.kpi-value{font-size:var(--fs-3xl);font-weight:700;line-height:1.1;letter-spacing:-.5px;color:var(--txt)}
+.kpi-sub{font-size:var(--fs-sm);color:var(--dim);margin-top:var(--space-xs);line-height:1.4}
+.kpi-label{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:var(--space-xs);display:flex;align-items:center;gap:var(--space-xs)}
+.kpi-value{font-size:var(--fs-3xl);font-weight:700;line-height:1.1;letter-spacing:-.5px;color:var(--txt)}
+.kpi-sub{font-size:var(--fs-sm);color:var(--dim);margin-top:var(--space-xs);line-height:1.4}
+
+/* Cards */
+.panel-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:var(--space-lg);overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-md);padding:var(--space-md) var(--space-lg);border-bottom:1px solid var(--line);background:var(--card2)}
+.panel-title{font-size:var(--fs-lg);font-weight:650;letter-spacing:-.3px;display:flex;align-items:center;gap:var(--space-sm)}
+.panel-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.panel-title.ok::before{background:var(--ok)}
+.panel-title.warn::before{background:var(--warn)}
+.panel-title.bad::before{background:var(--bad)}
+.panel-title.info::before{background:var(--info)}
+.panel-actions{display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap}
+.panel-body{padding:var(--space-lg)}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:var(--card2)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+th{background:var(--card);text-align:left;padding:var(--space-sm) var(--space-md);border-bottom:2px solid var(--line);color:var(--mut);font-weight:600;font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;z-index:1}
+th:hover{color:var(--txt);background:var(--card2)}
+td{padding:var(--space-sm) var(--space-md);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background var(--transition)}
+tbody tr:hover{background:rgba(88,168,255,.05)}
+tbody tr:last-child td{border-bottom:none}
+
+/* Better cell alignment for numeric columns */
+td.mono, th.mono{font-variant-numeric:tabular-nums;text-align:right}
+
+/* Pills & Badges */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:rgba(30,201,123,.15);color:var(--ok);border:1px solid rgba(30,201,123,.3)}
+.pill.warn{background:rgba(240,176,64,.15);color:var(--warn);border:1px solid rgba(240,176,64,.3)}
+.pill.bad{background:rgba(245,98,92,.15);color:var(--bad);border:1px solid rgba(245,98,92,.3)}
+.pill.blue{background:rgba(88,168,255,.15);color:var(--blue);border:1px solid rgba(88,168,255,.3)}
+.pill.dim{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.pill.info{background:rgba(88,168,255,.15);color:var(--info);border:1px solid rgba(88,168,255,.3)}
+
+/* Inputs */
+.search-input,.filter-select{
+  background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  padding:10px 14px;border-radius:10px;font-size:var(--fs-sm);transition:border-color var(--transition),box-shadow var(--transition)
+}
+.search-input:focus,.filter-select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(88,168,255,.15)}
+.search-input::placeholder{color:var(--mut)}
+.search-input{width:100%;max-width:360px}
+.filter-select{min-width:160px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);padding:10px 16px;border-radius:10px;font-size:var(--fs-sm);font-weight:600;border:none;cursor:pointer;transition:all var(--transition)}
+.btn-primary{background:var(--blue);color:#0a0c0f}
+.btn-primary:hover{background:#3d8ce8;transform:translateY(-1px)}
+.btn-secondary{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn-secondary:hover{background:var(--line)}
+.btn-ghost{background:transparent;color:var(--dim);border:1px solid transparent}
+.btn-ghost:hover{color:var(--txt);background:var(--card2)}
+.btn-sm{padding:6px 12px;font-size:var(--fs-xs)}
+
+/* Feed items */
+.feed-list{display:flex;flex-direction:column;gap:var(--space-sm)}
+.feed-item{
+  display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-md);align-items:center;
+  padding:var(--space-md);background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  transition:all var(--transition);border-left:4px solid var(--line)
+}
+.feed-item:hover{border-color:var(--mut);transform:translateX(2px);border-left-color:var(--blue)}
+.feed-item.applied{border-left-color:var(--ok)}
+.feed-item.freespin{border-left-color:var(--info)}
+.feed-item.roulette{border-left-color:var(--warn)}
+.feed-item.checkin{border-left-color:var(--blue)}
+.feed-time{font-family:ui-monospace,monospace;font-size:var(--fs-xs);color:var(--mut);white-space:nowrap;min-width:80px}
+.feed-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.feed-house{font-weight:600;font-size:var(--fs-sm);color:var(--txt)}
+.feed-detail{display:flex;align-items:center;gap:var(--space-sm);font-size:var(--fs-xs);color:var(--dim);flex-wrap:wrap}
+.feed-code{font-family:ui-monospace,monospace;background:var(--card);padding:2px 8px;border-radius:6px;border:1px solid var(--line);font-weight:600}
+.feed-gain{font-family:ui-monospace,monospace;font-weight:700;color:var(--ok);white-space:nowrap}
+.feed-type{font-size:var(--fs-xs);font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+
+/* Charts */
+.chart-container{width:100%;height:280px;position:relative}
+.chart-svg{width:100%;height:100%;display:block}
+.chart-svg .bar-group{cursor:pointer;transition:opacity var(--transition)}
+.chart-svg .bar-group:hover{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:var(--space-md);margin-top:var(--space-md);font-size:var(--fs-sm)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-color{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:center;gap:var(--space-sm);margin-top:var(--space-lg);flex-wrap:wrap}
+.pagination-btn{padding:8px 14px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:var(--fs-sm);font-weight:600;cursor:pointer;transition:all var(--transition)}
+.pagination-btn:hover:not(:disabled){background:var(--blue);color:#0a0c0f;border-color:var(--blue)}
+.pagination-btn:disabled{opacity:.4;cursor:not-allowed}
+.pagination-info{font-size:var(--fs-sm);color:var(--dim)}
+
+/* Status indicators */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.status-dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.status-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.status-dot.dim{background:var(--dim)}
+
+/* Logs */
+.logs-container{max-height:400px;overflow-y:auto;font-family:ui-monospace,monospace;font-size:var(--fs-xs);line-height:1.6}
+.log-line{padding:4px var(--space-sm);border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.log-line:hover{background:var(--card)}
+.log-line .log-time{color:var(--mut)}
+.log-line .log-level{font-weight:700;margin:0 var(--space-sm)}
+.log-line .log-level.info{color:var(--blue)}
+.log-line .log-level.warn{color:var(--warn)}
+.log-line .log-level.error{color:var(--bad)}
+.log-line .log-level.fatal{color:var(--bad);text-transform:uppercase}
+
+/* Empty states */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--space-xl);text-align:center;color:var(--mut)}
+.empty-state svg{width:64px;height:64px;margin-bottom:var(--space-md);opacity:.5}
+.empty-state p{font-size:var(--fs-sm);max-width:300px;line-height:1.5}
+
+/* Footer */
+.footer{padding:var(--space-lg);text-align:center;color:var(--mut);font-size:var(--fs-xs);border-top:1px solid var(--line);margin-top:var(--space-xl)}
+
+/* Mobile styles */
+@media (max-width: 1024px){
+  :root{--sidebar-w:0}
+  .main-grid{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:150;width:280px;max-width:85vw;transform:translateX(-100%);transition:transform var(--transition);box-shadow:var(--shadow);height:100vh;border-right:none}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay{display:none;position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.6);opacity:0;transition:opacity var(--transition)}
+  .sidebar-overlay.open{display:block;opacity:1}
+  .mobile-nav{display:block}
+  .header{padding:0 var(--space-md)}
+}
+@media (max-width: 640px){
+  .content{padding:var(--space-md)}
+  .kpi-grid{grid-template-columns:1fr}
+  .kpi-value{font-size:var(--fs-2xl)}
+  .panel-header{flex-direction:column;align-items:stretch}
+  .panel-actions{justify-content:flex-start}
+  .feed-item{grid-template-columns:1fr;gap:var(--space-xs)}
+  .feed-time{order:3;font-size:10px}
+}
+
+/* Utility */
+.hidden{display:none!important}
+.text-center{text-align:center}
+.text-right{text-align:right}
+.flex{gap:var(--space-md);display:flex;flex-wrap:wrap;align-items:center}
+  :root { color-scheme: dark; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .app-shell, .main-grid, .content { max-width: 100vw; overflow-x: hidden; box-sizing: border-box; }
+  .header { width: 100% !important; max-width: 100vw !important; height: auto !important; min-height: 54px; flex-wrap: nowrap !important; gap: 6px !important; padding: 8px 10px !important; box-sizing: border-box; }
+  .header-left { min-width: 0; flex: 1; gap: 6px !important; }
+  .header-title { font-size: 13.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .header-title small { display: none; }
+  .header-actions { flex-shrink: 0; gap: 6px !important; }
+  .badge-pill { font-size: 10px !important; padding: 3px 7px !important; max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="monitor-unified-switcher" style="position:relative;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="../index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">⚡ Central Operacional (11 Abas)</a><a href="../cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="../public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">📊 Painel /public Original (101KB)</a><a href="../mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <button class="btn btn-ghost" id="sidebarToggle" aria-label="Abrir menu" style="display:none">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="header-title">monitor <small>Painel Público</small></h1>
+    </div>
+    <div class="header-actions">
+      <span class="badge-pill" id="lastUpdate">—</span>
+      <button class="btn btn-primary" id="manualRefresh" title="Atualizar agora">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar" role="navigation" aria-label="Navegação principal">
+      <div class="sidebar-section">
+        <span class="sidebar-label">Visão Geral</span>
+        <button class="nav-link active" data-page="overview" role="tab" aria-selected="true">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Visão Geral</span>
+        </button>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">Casas</span>
+        <button class="nav-link" data-page="casas" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Casas</span>
+        </button>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">Dados</span>
+        <button class="nav-link" data-page="accounts" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Contas</span>
+          <span class="nav-badge" id="badgeAccounts">—</span>
+        </button>
+        <button class="nav-link" data-page="balances" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><path d="M5 12H1"/></svg>
+          <span>Saldos</span>
+          <span class="nav-badge" id="badgeBalances">—</span>
+        </button>
+        <button class="nav-link" data-page="coupons" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Cupons</span>
+          <span class="nav-badge" id="badgeCoupons">—</span>
+        </button>
+        <button class="nav-link" data-page="spins" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span>Roletas &amp; Giros</span>
+          <span class="nav-badge" id="badgeSpins">—</span>
+        </button>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">Diagnóstico</span>
+        <button class="nav-link" data-page="funnel" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Funil &amp; Diagnóstico</span>
+        </button>
+        <button class="nav-link" data-page="services" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          <span>Serviços &amp; Logs</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="content" role="main">
+      <!-- Page: Visão Geral -->
+      <section class="page active" id="page-overview" role="tabpanel" aria-labelledby="nav-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Indicadores de Saúde do Sistema -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-md);margin-bottom:var(--space-lg)">
+          <div class="panel-card" id="brTunnelCard"></div>
+          <div class="panel-card" id="chromeSyncCard"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">🔔 Feed ao Vivo — Hoje (BRT)</h2>
+            <div class="panel-actions">
+              <label class="flex" style="gap:8px;font-size:var(--fs-sm);color:var(--dim);cursor:pointer">
+                <input type="checkbox" id="feedFilterToday" checked> Apenas hoje
+              </label>
+              <input type="search" class="search-input" id="feedSearch" placeholder="Buscar casa, código, conta…">
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="feed-list" id="feedList"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--space-lg)">
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">📊 Ciclos Recentes</h2></div>
+            <div class="panel-body">
+              <div class="chart-container" id="chartCycles"></div>
+              <div class="legend" id="legendCycles"></div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">💰 Distribuição de Saldos</h2></div>
+            <div class="panel-body">
+              <div class="chart-container" id="chartDist"></div>
+              <div class="legend" id="legendDist"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Casas -->
+      <section class="page" id="page-casas" role="tabpanel" aria-labelledby="nav-casas">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Casas de Aposta — Catálogo Completo</h2>
+            <div class="panel-actions">
+              <input type="search" class="search-input" id="casasSearch" placeholder="Buscar casa, domínio, engine, status, cupom…">
+              <select class="filter-select" id="casasFilterCoupon">
+                <option value="">Todos (campo cupom)</option>
+                <option value="sim">✅ Tem campo cupom</option>
+                <option value="provável">🔵 Provável</option>
+                <option value="não">❌ Sem campo cupom</option>
+                <option value="desconhecido">❓ Desconhecido</option>
+              </select>
+              <select class="filter-select" id="casasFilterEngine">
+                <option value="">Todas as engines</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-grid" id="casasKpis" style="margin-bottom:var(--space-lg)"></div>
+            <div class="table-wrap">
+              <table id="tabCasas">
+                <thead>
+                  <tr>
+                    <th data-col="house">Casa</th>
+                    <th data-col="dominio">Domínio</th>
+                    <th data-col="engine">Engine</th>
+                    <th data-col="coupon_field">Cupom</th>
+                    <th data-col="state">Estado</th>
+                    <th data-col="token">Token</th>
+                    <th data-col="accounts">Contas</th>
+                    <th data-col="last_ok">Último OK</th>
+                    <th data-col="last_status">Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="casasPagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Contas -->
+      <section class="page" id="page-accounts" role="tabpanel" aria-labelledby="nav-accounts">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Todas as Contas Cadastradas</h2>
+            <div class="panel-actions">
+              <input type="search" class="search-input" id="accountsSearch" placeholder="Buscar domínio, casa, engine, conta…">
+              <select class="filter-select" id="accountsFilterStatus">
+                <option value="">Todos os status</option>
+                <option value="autenticada">✅ Autenticada</option>
+                <option value="com_saldo">💰 Com Saldo</option>
+                <option value="virtual">🌐 Virtual</option>
+                <option value="waf">⛔ WAF/Playwright</option>
+                <option value="sem_token">❌ Sem Token</option>
+              </select>
+              <select class="filter-select" id="accountsFilterEngine">
+                <option value="">Todas as engines</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-grid" id="accountsKpis" style="margin-bottom:var(--space-lg)"></div>
+            <div class="table-wrap">
+              <table id="tabAccounts">
+                <thead>
+                  <tr>
+                    <th data-col="dominio">Domínio</th>
+                    <th data-col="casa">Casa</th>
+                    <th data-col="engine">Engine</th>
+                    <th data-col="conta">Conta</th>
+                    <th data-col="status">Status</th>
+                    <th data-col="saldo">Saldo Total</th>
+                    <th data-col="tipo">Tipo</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="accountsPagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Saldos -->
+      <section class="page" id="page-balances" role="tabpanel" aria-labelledby="nav-balances">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Saldos das Contas</h2>
+            <div class="panel-actions">
+              <label class="flex" style="gap:8px;font-size:var(--fs-sm);color:var(--dim);cursor:pointer">
+                <input type="checkbox" id="balancesShowZeros"> Mostrar zeradas
+              </label>
+              <input type="search" class="search-input" id="balancesSearch" placeholder="Buscar domínio…">
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-grid" id="balancesKpis" style="margin-bottom:var(--space-lg)"></div>
+            <div class="table-wrap">
+              <table id="tabBalances">
+                <thead>
+                  <tr>
+                    <th data-col="dominio">Domínio</th>
+                    <th data-col="conta">Conta</th>
+                    <th data-col="brl">BRL</th>
+                    <th data-col="bonus">Bônus</th>
+                    <th data-col="gemas">Gemas</th>
+                    <th data-col="kyc">KYC</th>
+                    <th data-col="email">Email Verif.</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="balancesPagination"></div>
+            <p class="dim" id="balancesUpdated" style="margin-top:var(--space-md);font-size:var(--fs-sm)"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Cupons -->
+      <section class="page" id="page-coupons" role="tabpanel" aria-labelledby="nav-coupons">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Cupons Recentes (Telegram)</h2>
+            <div class="panel-actions">
+              <label class="flex" style="gap:8px;font-size:var(--fs-sm);color:var(--dim);cursor:pointer">
+                <input type="checkbox" id="couponsFilterToday" checked> Apenas hoje
+              </label>
+              <input type="search" class="search-input" id="couponsSearch" placeholder="Buscar cupom, casa, chat…">
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table id="tabCoupons">
+                <thead>
+                  <tr>
+                    <th data-col="time">Hora</th>
+                    <th data-col="chat">Chat</th>
+                    <th data-col="codes">Códigos</th>
+                    <th data-col="domain">Casa</th>
+                    <th data-col="applied">Status</th>
+                    <th data-col="detail">Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="couponsPagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Roletas & Giros -->
+      <section class="page" id="page-spins" role="tabpanel" aria-labelledby="nav-spins">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">🎰 Histórico Completo — Roletas, FreeSpins, Check-ins, Aplicados (Hoje BRT)</h2>
+            <div class="panel-actions">
+              <input type="search" class="search-input" id="spinsSearch" placeholder="Filtrar casa, conta, resultado…">
+              <select class="filter-select" id="spinsFilterType">
+                <option value="">Todos</option>
+                <option value="roulette">🎰 Roleta</option>
+                <option value="freespin">🎁 FreeSpin</option>
+                <option value="checkin">✅ Check-in</option>
+                <option value="applied">💰 Cupom Aplicado</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table id="tabSpins">
+                <thead>
+                  <tr>
+                    <th data-col="horario">Horário (BRT)</th>
+                    <th data-col="source">Tipo</th>
+                    <th data-col="house">Casa</th>
+                    <th data-col="account">Conta</th>
+                    <th data-col="prize">Prêmio / Resultado</th>
+                    <th data-col="ganho">Saldo/Gemas</th>
+                    <th data-col="detail">Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="spinsPagination"></div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-top:var(--space-lg)">
+          <div class="panel-header"><h2 class="panel-title">⚠️ Regras de Segurança — Bingu/Bingo</h2></div>
+          <div class="panel-body" style="color:var(--dim);font-size:var(--fs-sm);line-height:1.7">
+            <ul style="margin:0;padding-left:18px">
+              <li><strong>Bingu / Bingo</strong> apenas gira roleta grátis (<code>spinMode: free</code>) — <strong>nunca</strong> faz depósito, aposta em dinheiro real ou mexe em saldo real.</li>
+              <li>Se não houver roleta grátis disponível (limite da janela), a automação registra <code>JA_FEITO</code> ou <code>SEM_ROLETA</code> e não força crédito.</li>
+              <li>Nenhum endpoint de <code>force_credit</code>, <code>bypass_rollover</code> ou aposta paga é chamado para Bingu/Bingo.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Funil & Diagnóstico -->
+      <section class="page" id="page-funnel" role="tabpanel" aria-labelledby="nav-funnel">
+        <div class="panel-card">
+          <div class="panel-header"><h2 class="panel-title">📊 Funil do Dia (BRT)</h2></div>
+          <div class="panel-body">
+            <div class="kpi-grid" id="funnelKpis"></div>
+            <div class="table-wrap" style="margin-top:var(--space-lg);max-width:500px">
+              <table id="tabFunnel">
+                <thead><tr><th data-col="etapa">Etapa do Funil</th><th data-col="val">Quantidade</th><th data-col="pct">% do Total</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--space-lg);margin-top:var(--space-lg)">
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">🔑 API Direta — Token Válido</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table id="tabApiOk">
+                  <thead><tr><th data-col="dominio">Domínio</th><th data-col="engine">Engine</th><th data-col="status">Status</th><th data-col="fonte">Fonte</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">🔑 API Direta — Token Expirado</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table id="tabApiExpired">
+                  <thead><tr><th data-col="dominio">Domínio</th><th data-col="engine">Engine</th><th data-col="status">Status</th><th data-col="fonte">Fonte</th><th>Ação</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--space-lg);margin-top:var(--space-lg)">
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">🍪 Chrome Cookie-Sync Ativo</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table id="tabChromeActive">
+                  <thead><tr><th data-col="dominio">Domínio</th><th data-col="engine">Engine</th><th data-col="status">Status</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">⚠️ Chrome Renovação Necessária (Turnstile)</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table id="tabChromeRenew">
+                  <thead><tr><th data-col="dominio">Domínio</th><th data-col="engine">Engine</th><th data-col="status">Status</th><th>Ação</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-top:var(--space-lg)">
+          <div class="panel-header"><h2 class="panel-title">⏳ Em Cooldown (rate limit login)</h2></div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table id="tabCooldown">
+                <thead><tr><th data-col="dominio">Domínio</th><th data-col="conta">Conta</th><th data-col="tentativas">Tentativas</th><th data-col="ultima_falha">Última Falha</th><th data-col="cooldown">Cooldown Restante</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page: Serviços & Logs -->
+      <section class="page" id="page-services" role="tabpanel" aria-labelledby="nav-services">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--space-lg)">
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">⚙️ Serviços na VM</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table id="tabServices">
+                  <thead><tr><th data-col="nome">Serviço</th><th data-col="estado">Estado</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><h2 class="panel-title">📊 Sistema</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table id="tabSystem">
+                  <thead><tr><th>Componente</th><th>Valor</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-top:var(--space-lg)">
+          <div class="panel-header">
+            <h2 class="panel-title">📜 Logs ao Vivo — coupon_automation</h2>
+            <div class="panel-actions">
+              <button class="btn btn-secondary btn-sm" id="pauseLogs">⏸ Pausar</button>
+              <button class="btn btn-ghost btn-sm" id="clearLogs">🧹 Limpar</button>
+              <label class="flex" style="gap:8px;font-size:var(--fs-sm);color:var(--dim);cursor:pointer">
+                <input type="checkbox" id="logsTail" checked> Últimas 200 linhas
+              </label>
+            </div>
+          </div>
+          <div class="panel-body">
+            <pre class="logs-container" id="logsContainer"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" role="navigation" aria-label="Navegação mobile">
+    <div class="mobile-nav-inner">
+      <button class="mobile-nav-btn active" data-page="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Visão</span></button>
+      <button class="mobile-nav-btn" data-page="casas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Casas</span></button>
+      <button class="mobile-nav-btn" data-page="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Contas</span></button>
+      <button class="mobile-nav-btn" data-page="coupons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg><span>Cupons</span></button>
+      <button class="mobile-nav-btn" data-page="spins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Giros</span></button>
+      <button class="mobile-nav-btn" data-page="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg><span>Serviços</span></button>
+    </div>
+  </nav>
+</div>
+
+<footer class="footer" id="rodape">monitor · painel público read-only · atualizado <span id="footerTime">—</span></footer>
+
+<script>
+// ===== Utilities =====
+const $ = (s, ctx = document) => ctx.querySelector(s);
+const $$ = (s, ctx = document) => [...ctx.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtNum = n => Number(n || 0).toLocaleString("pt-BR");
+const fmtBRL = n => "R$ " + Number(n || 0).toFixed(2).replace(".", ",");
+const fmtTime = ts => ts ? new Date(ts).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "—";
+const maskAccount = acc => {
+  if (!acc || acc === "principal") return "principal";
+  if (acc.includes("@")) {
+    const [l, d] = acc.split("@", 2); // limit 2 = split into max 2 parts
+    return l.length <= 6 ? `${l}***@${d}` : `${l.slice(0, 6)}***@${d}`;
+  }
+  const digits = acc.replace(/\D/g, "");
+  if (digits.length === 11) return `${digits.slice(0, 3)}***${digits.slice(-3)}`;
+  if (digits.length >= 6) return `${digits.slice(0, 3)}***${digits.slice(-3)}`;
+  return acc.length <= 6 ? `${acc}***` : `${acc.slice(0, 6)}***${acc.slice(-2)}`;
+};
+
+// ===== State =====
+const state = {
+  data: {},
+  sort: { col: null, dir: 1, table: null },
+  pages: {
+    accounts: 1, balances: 1, coupons: 1, spins: 1, casas: 1
+  },
+  PAGE_SIZE: 50,
+  logsPaused: false,
+  logsTail: true,
+  lastLogKey: ""
+};
+
+// ===== API =====
+async function fetchJSON(url) {
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    return await r.json();
+  } catch (e) {
+    return { ok: false, erro: String(e) };
+  }
+}
+
+async function fetchAll() {
+  showSkeletons();
+  const endpoints = [
+    { key: "ciclos", url: "/api/public/cycles", fallback: { ok: false, cycles: [] } },
+    { key: "saldos", url: "/api/public/balances", fallback: { ok: false, contas: [] } },
+    { key: "status", url: "/api/public/status", fallback: { ok: false, unidades: [] } },
+    { key: "cupons", url: "/api/public/coupons", fallback: { ok: false, items: [] } },
+    { key: "logs", url: "/api/public/logs?n=500", fallback: { ok: false, logs: "" } },
+    { key: "casas", url: "/api/public/houses", fallback: { ok: false, casas: [] } },
+    { key: "sms", url: "/api/public/sms", fallback: { ok: false, remetentes: [] } },
+    { key: "funnel", url: "/api/public/funnel", fallback: { ok: false, funil: {} } },
+    { key: "wins", url: "/api/public/wins", fallback: { ok: false, items: [] } },
+    { key: "expired", url: "/api/public/expired", fallback: { ok: false } },
+    { key: "accounts", url: "/api/public/accounts", fallback: { ok: false, contas: [] } },
+    { key: "brtunnel", url: "/api/public/br-tunnel-status", fallback: { ok: false } },
+    { key: "chromesync", url: "/api/public/chrome-sync-status", fallback: { ok: false } }
+  ];
+
+  const results = await Promise.allSettled(endpoints.map(e => fetchJSON(e.url).catch(() => e.fallback)));
+  const data = {};
+  const errors = [];
+  results.forEach((r, i) => {
+    const key = endpoints[i].key;
+    if (r.status === "fulfilled") {
+      data[key] = r.value;
+      if (!r.value.ok) errors.push({ endpoint: key, error: r.value.erro || "unknown" });
+    } else {
+      data[key] = endpoints[i].fallback;
+      errors.push({ endpoint: key, error: r.reason?.message || "request failed" });
+    }
+  });
+
+  state.data = data;
+  if (errors.length) showErrors(errors);
+  renderAll();
+  updateTimestamp();
+}
+
+function showSkeletons() {
+  const kpiSkeleton = Array(8).fill(`<div class="kpi-card" style="height:110px;background:linear-gradient(90deg,var(--card2),var(--line),var(--card2));background-size:200% 100%;animation:shimmer 1.5s infinite"></div>`).join("");
+  const tableSkeleton = (rows) => Array(rows).fill('<tr><td colspan="100%" style="padding:var(--space-md)"><div style="height:18px;background:linear-gradient(90deg,var(--card2),var(--line),var(--card2));background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px"></div></td></tr>').join("");
+  const feedSkeleton = Array(6).fill(`<div class="feed-item" style="border-left-color:var(--card2);opacity:.6"><div class="feed-time" style="width:60px;height:14px;background:var(--card2);border-radius:4px"></div><div class="feed-main" style="gap:6px"><div style="width:120px;height:14px;background:var(--card2);border-radius:4px"></div><div style="width:200px;height:12px;background:var(--card2);border-radius:4px"></div></div></div>`).join("");
+
+  const k = $("#kpiGrid"); if (k) k.innerHTML = kpiSkeleton;
+  const c = $("#casasKpis"); if (c) c.innerHTML = kpiSkeleton;
+  const a = $("#accountsKpis"); if (a) a.innerHTML = kpiSkeleton;
+  const b = $("#balancesKpis"); if (b) b.innerHTML = kpiSkeleton;
+  const f = $("#funnelKpis"); if (f) f.innerHTML = kpiSkeleton;
+  const feed = $("#feedList"); if (feed) feed.innerHTML = feedSkeleton;
+
+  ["tabCasas","tabAccounts","tabBalances","tabCoupons","tabSpins","tabServices","tabSystem"].forEach(id => {
+    const t = $("#" + id + " tbody");
+    if (t) t.innerHTML = tableSkeleton(8);
+  });
+}
+
+function showErrors(errors) {
+  const existing = document.querySelectorAll(".alert");
+  existing.forEach(a => a.remove());
+  const html = errors.map(e => `<div class="alert" style="border-color:var(--warn);background:rgba(240,176,64,.08);margin:4px 0;padding:8px 12px;font-size:var(--fs-sm);border-radius:8px"><strong>${esc(e.endpoint)}:</strong> ${esc(e.error)}</div>`).join("");
+  document.body.insertAdjacentHTML("afterbegin", html);
+}
+
+function updateTimestamp() {
+  const now = new Date();
+  $("#lastUpdate").textContent = now.toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit", day: "2-digit", month: "2-digit" });
+  $("#footerTime").textContent = now.toLocaleString("pt-BR");
+}
+
+function todayBRT() {
+  return new Date(Date.now() - 3 * 3600 * 1000).toISOString().split("T")[0];
+}
+
+function isTodayBRT(ts) {
+  const t = (ts || "").trim();
+  const today = todayBRT();
+  const todaySlash = today.replace(/-/g, "/").slice(5);
+  return t.startsWith(todaySlash) || t.startsWith(today);
+}
+
+// ===== Render Orchestrator =====
+function renderAll() {
+  // Wrap each render in try/catch so one broken card doesn't break others
+  const safeRender = (fn, name) => {
+    try { fn(); }
+    catch (e) { console.error("[renderAll] " + name + " failed:", e); }
+  };
+  safeRender(renderKPIs, "KPIs");
+  safeRender(renderFeed, "Feed");
+  safeRender(renderCharts, "Charts");
+  safeRender(renderCasas, "Casas");
+  safeRender(renderAccounts, "Accounts");
+  safeRender(renderBalances, "Balances");
+  safeRender(renderCoupons, "Coupons");
+  safeRender(renderSpins, "Spins");
+  safeRender(renderFunnel, "Funnel");
+  safeRender(renderExpired, "Expired");
+  safeRender(renderServices, "Services");
+  safeRender(renderLogs, "Logs");
+  safeRender(renderBRtunnel, "BRtunnel");
+  safeRender(renderChromeSync, "ChromeSync");
+  safeRender(initTabs, "initTabs");
+  safeRender(initTooltips, "initTooltips");
+  // initSortableTables removed - not implemented
+  safeRender(updateNavBadges, "updateNavBadges");
+}
+
+// ===== KPIs =====
+function renderKPIs() {
+  const g = state.data.ciclos?.cycles || [];
+  const s = state.data.saldos?.contas || [];
+  const st = state.data.status;
+  const fn = state.data.funnel?.funil || {};
+  const wn = state.data.wins?.items || [];
+  const acc = state.data.accounts || {};
+  const last = g[0] || {};
+
+  const totBRL = s.reduce((a, c) => a + Number(c.brl || 0), 0);
+  const totBonus = s.reduce((a, c) => a + Number(c.bonus || 0), 0);
+  const totGemas = s.reduce((a, c) => a + Number(c.gemas || 0), 0);
+  const appliedToday = fn.aplicados || g.reduce((a, c) => a + (c.applied || 0), 0);
+  const invalidToday = fn.invalid || g.reduce((a, c) => a + (c.invalid || 0), 0);
+  const depositToday = fn.deposit_only || g.reduce((a, c) => a + (c.deposit_only || 0), 0);
+  const recebidosToday = fn.recebidos || 0;
+  const tentativasToday = fn.tentativas || 0;
+  const svcUp = st.services_up || 0;
+  const svcTotal = Object.keys(st.services || {}).length;
+
+  const checkins = wn.filter(w => w.source === "checkin").length;
+  const freespins = wn.filter(w => w.source === "freespin").length;
+  const roletas = wn.filter(w => w.source === "roulette").length;
+
+  const totalAccounts = acc.total || 0;
+  const comToken = acc.autenticadas || 0;
+  const comSaldo = acc.com_saldo || 0;
+
+  // Trend vs previous cycle
+  const prevApplied = (g[1] || {}).applied || 0;
+  const trend = appliedToday - prevApplied;
+  const trendHtml = trend > 0 ? `<span style="color:var(--ok);font-size:var(--fs-sm)">▲ +${trend}</span>` : trend < 0 ? `<span style="color:var(--bad);font-size:var(--fs-sm)">▼ ${trend}</span>` : `<span style="color:var(--dim);font-size:var(--fs-sm)">─ 0</span>`;
+
+  $("#kpiGrid").innerHTML = `
+    <div class="kpi-card ok"><div class="kpi-label">✅ Aplicados Hoje (BRT)</div><div class="kpi-value">${esc(appliedToday)}</div><div class="kpi-sub">Recebidos: ${recebidosToday} · Testados: ${fmtNum(tentativasToday)} ${trendHtml}</div></div>
+    <div class="kpi-card bad"><div class="kpi-label">❌ Inválidos Hoje</div><div class="kpi-value">${esc(invalidToday)}</div><div class="kpi-sub">Só Depósito: ${depositToday}</div></div>
+    <div class="kpi-card warn"><div class="kpi-label">🎰 Roletas / Check-ins</div><div class="kpi-value">${roletas + checkins}</div><div class="kpi-sub">Roletas: ${roletas} · Check-ins: ${checkins} · FreeSpins: ${freespins}</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">🔑 Códigos Testados</div><div class="kpi-value">${fmtNum(last.codes_count || 0)}</div><div class="kpi-sub">Tokens ativos: ${esc(last.tokens_count || 0)}</div></div>
+    <div class="kpi-card ok"><div class="kpi-label">💰 Saldo Real Total</div><div class="kpi-value">${fmtBRL(totBRL)}</div><div class="kpi-sub">${s.length} contas · Bônus: ${fmtBRL(totBonus)} · Gemas: ${fmtNum(totGemas)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">🏠 Casas c/ Credencial</div><div class="kpi-value">${state.data.casas?.casas?.filter(c => c.credencial === "sim").length || 0}</div><div class="kpi-sub">de ${state.data.casas?.casas?.length || 0} mapeadas</div></div>
+    <div class="kpi-card"><div class="kpi-label">⚙️ Serviços Ativos</div><div class="kpi-value">${svcUp}/${svcTotal}</div><div class="kpi-sub">${esc(st.last_cycle_file?.replace(/^cycle_\d+_|\.json$/g, "") || "VM")}</div></div>
+    <div class="kpi-card info"><div class="kpi-label">📨 SMS Aposta</div><div class="kpi-value">${state.data.sms?.total || 0}</div><div class="kpi-sub">${state.data.sms?.giros || 0} giros · ${state.data.sms?.cupom || 0} cupom · ${state.data.sms?.bonus || 0} bônus</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">👥 Contas Cadastradas</div><div class="kpi-value">${fmtNum(totalAccounts)}</div><div class="kpi-sub">${acc.dominios_unicos || 0} domínios</div></div>
+    <div class="kpi-card ok"><div class="kpi-label">✅ Autenticadas</div><div class="kpi-value">${fmtNum(comToken)}</div><div class="kpi-sub">${totalAccounts > 0 ? ((comToken / totalAccounts) * 100).toFixed(1) : 0}%</div></div>
+    <div class="kpi-card warn"><div class="kpi-label">💰 Com Saldo</div><div class="kpi-value">${fmtNum(comSaldo)}</div><div class="kpi-sub">${comToken > 0 ? ((comSaldo / comToken) * 100).toFixed(1) : 0}% das autenticadas</div></div>
+  `;
+}
+
+// ===== Feed Unificado =====
+function renderFeed() {
+  const wn = state.data.wins?.items || [];
+  const cp = state.data.cupons?.items || [];
+  const showToday = $("#feedFilterToday")?.checked ?? true;
+  const search = ($("#feedSearch")?.value || "").toLowerCase();
+
+  // Applied coupons from wins (source=applied or cupom)
+  const appliedWins = wn.filter(w => (w.source === "applied" || w.source === "cupom"));
+  // Applied from coupons API
+  const appliedCoupons = cp.filter(c => c.applied);
+
+  // Combine and deduplicate by code+house+time
+  const seen = new Set();
+  const feedItems = [];
+
+  // Wins (roletas, freespins, checkins, applied)
+  for (const w of wn) {
+    if (showToday && !isTodayBRT(w.horario || w.ts)) continue;
+    const key = `${w.source}|${w.house}|${w.code || w.prize}|${w.horario || w.ts}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    feedItems.push({ ...w, _type: "win" });
+  }
+
+  // Coupons (pending/applied)
+  for (const c of cp) {
+    if (showToday && !isTodayBRT(c.time)) continue;
+    for (const code of c.codes || []) {
+      const key = `coupon|${c.domain}|${code}|${c.time}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      feedItems.push({ ...c, _code: code, _type: "coupon" });
+    }
+  }
+
+  // Filter search
+  const filtered = feedItems.filter(item => {
+    if (!search) return true;
+    const hay = `${item.house || ""} ${item.code || item._code || ""} ${item.account || ""} ${item.prize || ""} ${item.chat || ""} ${item.detail || ""}`.toLowerCase();
+    return hay.includes(search);
+  });
+
+  // Sort by time desc
+  filtered.sort((a, b) => {
+    const ta = a.horario || a.ts || a.time || "";
+    const tb = b.horario || b.ts || b.time || "";
+    return tb.localeCompare(ta);
+  });
+
+  if (!filtered.length) {
+    $("#feedList").innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><p>Nenhum evento${showToday ? " hoje" : ""}${search ? ` para "${search}"` : ""}</p><p class="dim" style="font-size:var(--fs-xs);margin-top:var(--space-xs)">Verifique se há giros, check-ins ou cupons aplicados recentemente.</p></div>`;
+    return;
+  }
+
+  const html = filtered.map(item => {
+    if (item._type === "win") {
+      const w = item;
+      let tipoLabel = w.source;
+      let tipoIcon = "";
+      let pillClass = "p-dim";
+      let borderColor = "var(--dim)";
+
+      if (w.source === "roleta" && w.house === "bingu.bet") {
+        tipoLabel = "Bingu • Roleta Grátis"; tipoIcon = "🎰"; pillClass = "p-warn"; borderColor = "var(--warn)";
+      } else if (w.source === "roleta") {
+        tipoLabel = `Roleta • ${w.house}`; tipoIcon = "🎰"; pillClass = "p-warn"; borderColor = "var(--warn)";
+      } else if (w.source === "freespin") {
+        tipoLabel = `FreeSpin • ${w.prize || "Pragmatic"}`; tipoIcon = "🎁"; pillClass = "p-info"; borderColor = "var(--info)";
+      } else if (w.source === "checkin") {
+        tipoLabel = "Check-in"; tipoIcon = "✅"; pillClass = "p-blue"; borderColor = "var(--blue)";
+      } else if (w.source === "applied" || w.source === "cupom") {
+        tipoLabel = "Cupom Aplicado"; tipoIcon = "💰"; pillClass = "p-ok"; borderColor = "var(--ok)";
+      }
+
+      let ganhoHtml = "";
+      if (w.saldo_ganho !== null && w.saldo_ganho !== undefined && Number(w.saldo_ganho) !== 0) {
+        ganhoHtml = `<span class="feed-gain">+${fmtBRL(w.saldo_ganho)}</span>`;
+      } else if (w.gemas_ganhas && Number(w.gemas_ganhas) > 0) {
+        ganhoHtml = `<span class="feed-gain" style="color:var(--blue)">+${esc(w.gemas_ganhas)} gemas</span>`;
+      }
+      if (w.source === "freespin" && w.saldo_atual !== null && w.saldo_atual !== undefined) {
+        ganhoHtml += ganhoHtml ? ` <span class="dim">(${fmtBRL(w.saldo_atual)} total)</span>` : `${fmtBRL(w.saldo_atual)} <span class="dim">(total)</span>`;
+      }
+
+      return `
+        <div class="feed-item" style="border-left:3px solid ${borderColor};">
+          <span class="feed-time">${esc(w.horario || w.ts)}</span>
+          <div class="feed-main">
+            <span class="feed-house">${tipoIcon} ${esc(w.house)}</span>
+            <span class="feed-detail">
+              <span class="pill ${pillClass}">${esc(tipoLabel)}</span>
+              <span class="feed-code">${esc(w.code || w.prize || "")}</span>
+              <span class="feed-account">${maskAccount(w.account)}</span>
+            </span>
+          </div>
+          <span class="feed-gain">${ganhoHtml}</span>
+        </div>
+      `;
+    } else {
+      // Coupon item
+      const c = item;
+      return `
+        <div class="feed-item" style="border-left:3px solid ${c.applied ? "var(--ok)" : "var(--warn)"};">
+          <span class="feed-time">${esc(c.time)}</span>
+          <div class="feed-main">
+            <span class="feed-house">${esc(c.chat || "—")}</span>
+            <span class="feed-detail">
+              <span class="pill ${c.applied ? "p-ok" : "p-warn"}">${c.applied ? "✅ Aplicado" : "⏳ Pendente"}</span>
+              <span class="feed-code">${esc(c._code)}</span>
+              <span class="feed-account">${esc(c.domain)}</span>
+            </span>
+          </div>
+          <span class="feed-gain">${c.applied ? '<span style="color:var(--ok)">✓</span>' : ''}</span>
+        </div>
+      `;
+    }
+  }).join("");
+
+  $("#feedList").innerHTML = html;
+}
+
+// ===== Charts =====
+function renderCharts() {
+  renderChartCycles();
+  renderChartDist();
+  renderChartEngines();
+  renderChartSms();
+}
+
+function renderChartCycles() {
+  const g = (state.data.ciclos?.cycles || []).slice(0, 15).reverse();
+  const el = $("#chartCycles");
+  if (!g.length) { el.innerHTML = '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--dim)" font-size="13px">Sem dados de ciclos</text>'; return; }
+
+  const maxVal = Math.max(...g.flatMap(c => [c.applied || 0, c.invalid || 0, c.deposit_only || 0]), 1);
+  const w = 1000, h = 280, pad = 50;
+  const barW = (w - pad * 2) / g.length * 0.65;
+  const gap = (w - pad * 2) / g.length * 0.35;
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto">`;
+  svg += `<defs>
+    <linearGradient id="gradOk" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="var(--ok)" stop-opacity="0.35"/><stop offset="100%" stop-color="var(--ok)"/></linearGradient>
+    <linearGradient id="gradBad" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="var(--bad)" stop-opacity="0.35"/><stop offset="100%" stop-color="var(--bad)"/></linearGradient>
+    <linearGradient id="gradWarn" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="var(--warn)" stop-opacity="0.35"/><stop offset="100%" stop-color="var(--warn)"/></linearGradient>
+    <filter id="barShadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.3)"/></filter>
+  </defs>`;
+
+  for (let i = 0; i <= 4; i++) {
+    const y = pad + (h - pad * 2 - 20) * i / 4;
+    svg += `<line x1="${pad}" y1="${y}" x2="${w - pad}" y2="${y}" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="4,4"/>`;
+    const val = Math.round(maxVal * (1 - i / 4));
+    svg += `<text x="${pad - 12}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${fmtNum(val)}</text>`;
+  }
+  svg += `<text x="15" y="${pad + (h - pad * 2) / 2}" text-anchor="middle" font-size="11" fill="var(--dim)" transform="rotate(-90, 15, ${pad + (h - pad * 2) / 2})">Quantidade</text>`;
+
+  g.forEach((c, i) => {
+    const x = pad + i * (barW * 3 + gap * 3) + gap;
+    const bh = h - pad * 2 - 20;
+    const yBase = h - pad - 10;
+    const applied = c.applied || 0, invalid = c.invalid || 0, deposit = c.deposit_only || 0;
+    const hA = bh * applied / maxVal, hI = bh * invalid / maxVal, hD = bh * deposit / maxVal;
+    let curY = yBase;
+    const label = esc((c.file || "").replace("cycle_", "").replace(".json", ""));
+
+    if (hD) { svg += `<g class="bar-group" data-type="deposit" data-val="${deposit}" data-label="${label}"><rect x="${x}" y="${curY - hD}" width="${barW}" height="${hD}" fill="url(#gradWarn)" rx="3" filter="url(#barShadow)"/></g>`; curY -= hD; }
+    if (hI) { svg += `<g class="bar-group" data-type="invalid" data-val="${invalid}" data-label="${label}"><rect x="${x}" y="${curY - hI}" width="${barW}" height="${hI}" fill="url(#gradBad)" rx="3" filter="url(#barShadow)"/></g>`; curY -= hI; }
+    if (hA) { svg += `<g class="bar-group" data-type="applied" data-val="${applied}" data-label="${label}"><rect x="${x}" y="${curY - hA}" width="${barW}" height="${hA}" fill="url(#gradOk)" rx="3" filter="url(#barShadow)"/></g>`; }
+
+    if (applied > 0) svg += `<text x="${x + barW / 2}" y="${curY - hA - 6}" text-anchor="middle" font-size="10" fill="var(--ok)" font-weight="600">${applied}</text>`;
+    if (invalid > 0) svg += `<text x="${x + barW * 1.5}" y="${curY - hI - 6}" text-anchor="middle" font-size="10" fill="var(--bad)" font-weight="600">${invalid}</text>`;
+    if (deposit > 0) svg += `<text x="${x + barW * 2.5}" y="${curY - hD - 6}" text-anchor="middle" font-size="10" fill="var(--warn)" font-weight="600">${deposit}</text>`;
+
+    svg += `<text x="${x + barW * 1.5}" y="${h - pad + 16}" text-anchor="middle" font-size="9" fill="var(--dim)">${label}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+
+  $("#legendCycles").innerHTML = `<span class="legend-item"><span class="legend-color" style="background:var(--ok);width:14px;height:14px;border-radius:3px"></span><span style="margin-left:6px;font-weight:500">Aplicados</span></span><span class="legend-item"><span class="legend-color" style="background:var(--bad);width:14px;height:14px;border-radius:3px"></span><span style="margin-left:6px;font-weight:500">Inválidos</span></span><span class="legend-item"><span class="legend-color" style="background:var(--warn);width:14px;height:14px;border-radius:3px"></span><span style="margin-left:6px;font-weight:500">Só Depósito</span></span>`;
+
+  // Hover tooltips
+  el.querySelectorAll(".bar-group").forEach(gEl => {
+    gEl.style.cursor = "pointer";
+    gEl.addEventListener("mouseenter", () => gEl.setAttribute("opacity", "0.8"));
+    gEl.addEventListener("mouseleave", () => gEl.removeAttribute("opacity"));
+  });
+}
+
+function renderChartDist() {
+  const s = state.data.saldos?.contas || [];
+  const withBal = s.filter(c => Number(c.brl || 0) > 0).length;
+  const withBonus = s.filter(c => Number(c.bonus || 0) > 0).length;
+  const withGemas = s.filter(c => Number(c.gemas || 0) > 0).length;
+  const zero = s.filter(c => (Number(c.brl || 0) === 0 && Number(c.bonus || 0) === 0 && Number(c.gemas || 0) === 0)).length;
+  const total = s.length || 1;
+
+  const data = [
+    { label: "Com Saldo BRL", val: withBal, color: "var(--ok)" },
+    { label: "Com Bônus", val: withBonus, color: "var(--warn)" },
+    { label: "Com Gemas", val: withGemas, color: "var(--blue)" },
+    { label: "Zeradas", val: zero, color: "var(--dim)" }
+  ].filter(d => d.val > 0);
+
+  const el = $("#chartDist");
+  if (!data.length) { el.innerHTML = '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--dim)" font-size="13px">Sem dados</text>'; return; }
+
+  const w = 280, h = 260, r = 75, cx = w / 2, cy = h / 2 - 10;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" preserveAspectRatio="xMidYMid meet">`;
+  let start = -Math.PI / 2;
+  data.forEach(d => {
+    const angle = (d.val / total) * 2 * Math.PI;
+    const end = start + angle;
+    const x1 = cx + r * Math.cos(start);
+    const y1 = cy + r * Math.sin(start);
+    const x2 = cx + r * Math.cos(end);
+    const y2 = cy + r * Math.sin(end);
+    const large = angle > Math.PI ? 1 : 0;
+    svg += `<path class="donut-slice" data-label="${esc(d.label)}" data-val="${d.val}" data-pct="${((d.val / total) * 100).toFixed(1)}" d="M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${d.color}" opacity="0.88" stroke="var(--bg)" stroke-width="2.5"/>`;
+    start = end;
+  });
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>`;
+  svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--txt)">${total}</text>`;
+  svg += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="10" fill="var(--dim)">contas</text>`;
+  svg += `</svg>`;
+  el.innerHTML = svg;
+
+  $("#legendDist").innerHTML = data.map(d => `<span class="legend-item"><span class="legend-color" style="background:${d.color}"></span>${esc(d.label)} (${d.val})</span>`).join("");
+}
+
+function renderChartEngines() {
+  const cs = state.data.casas?.casas || [];
+  const engines = {};
+  cs.forEach(c => { const eng = c.engine || "—"; engines[eng] = (engines[eng] || 0) + 1; });
+  const top = Object.entries(engines).sort((a, b) => b[1] - a[1]).slice(0, 12).reverse();
+  const el = $("#chartEngines");
+  if (!el) return;
+  if (!top.length) { el.innerHTML = '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--dim)" font-size="13px">Sem dados de engine</text>'; return; }
+
+  const maxVal = Math.max(...top.map(e => e[1]), 1);
+  const w = 580, h = 260, pad = 160, barH = 18, gap = 6;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto">`;
+  svg += `<defs><linearGradient id="gradEng" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--blue)" stop-opacity="0.35"/><stop offset="100%" stop-color="var(--blue)"/></linearGradient><filter id="barShadowEng"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.3)"/></filter></defs>`;
+  top.forEach(([eng, val], i) => {
+    const y = pad + i * (barH + gap);
+    const barW = (w - pad - 20) * val / maxVal;
+    svg += `<g class="bar-group" data-engine="${esc(eng)}" data-count="${val}"><rect x="${pad}" y="${y}" width="${barW}" height="${barH}" fill="url(#gradEng)" rx="3" filter="url(#barShadowEng)"/></g>`;
+    svg += `<text x="${pad - 10}" y="${y + barH / 2 + 3}" text-anchor="end" font-size="9.5" fill="var(--txt)">${esc(eng)}</text>`;
+    svg += `<text x="${pad + barW + 8}" y="${y + barH / 2 + 3}" font-size="9.5" fill="var(--blue)" font-weight="600">${val}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+
+  el.querySelectorAll(".bar-group").forEach(g => {
+    g.style.cursor = "pointer";
+    g.addEventListener("mouseenter", () => g.setAttribute("opacity", "0.8"));
+    g.addEventListener("mouseleave", () => g.removeAttribute("opacity"));
+  });
+}
+
+function renderChartSms() {
+  const sm = state.data.sms;
+  const data = [
+    { label: "Giros Grátis", val: sm?.giros || 0, color: "var(--ok)" },
+    { label: "Cupons", val: sm?.cupom || 0, color: "var(--blue)" },
+    { label: "Bônus", val: sm?.bonus || 0, color: "var(--warn)" },
+    { label: "Outros/Depósito", val: (sm?.total || 0) - (sm?.giros || 0) - (sm?.cupom || 0) - (sm?.bonus || 0), color: "var(--dim)" }
+  ].filter(d => d.val > 0);
+
+  const el = $("#chartSms");
+  if (!el || !data.length) { if (el) el.innerHTML = '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--dim)" font-size="13px">Sem dados SMS</text>'; return; }
+
+  const total = data.reduce((a, d) => a + d.val, 0);
+  const w = 580, h = 260, pad = 50, barH = 22, gap = 8;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto">`;
+  data.forEach((d, i) => {
+    const y = pad + i * (barH + gap);
+    const barW = (w - pad - 20) * d.val / total;
+    svg += `<g class="bar-group" data-label="${esc(d.label)}" data-val="${d.val}" data-pct="${((d.val / total) * 100).toFixed(1)}"><rect x="${pad}" y="${y}" width="${barW}" height="${barH}" fill="${d.color}" opacity="0.85" rx="3"/></g>`;
+    svg += `<text x="${pad - 10}" y="${y + barH / 2 + 3.5}" text-anchor="end" font-size="10" fill="var(--txt)">${esc(d.label)}</text>`;
+    svg += `<text x="${pad + barW + 8}" y="${y + barH / 2 + 3.5}" font-size="10" fill="${d.color}" font-weight="600">${d.val} (${((d.val / total) * 100).toFixed(1)}%)</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+
+  const leg = $("#legendSms");
+  if (leg) leg.innerHTML = data.map(d => `<span class="legend-item"><span class="legend-color" style="background:${d.color}"></span>${esc(d.label)} (${d.val})</span>`).join("");
+}
+
+// ===== Contas Table =====
+function renderAccounts() {
+  const accData = state.data.accounts || {};
+  if (!accData.ok) return;
+
+  const contas = accData.contas || [];
+  const total = accData.total || 0;
+
+  // KPIs
+  const autenticadas = accData.autenticadas || 0;
+  const comSaldo = accData.com_saldo || 0;
+  const virtuais = accData.virtuais || 0;
+  const waf = accData.waf_playwright || 0;
+  const semToken = total - autenticadas - virtuais;
+
+  $("#accountsKpis").innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-label">👥 Total Cadastradas</div><div class="kpi-value">${fmtNum(total)}</div><div class="kpi-sub">${accData.dominios_unicos || 0} domínios</div></div>
+    <div class="kpi-card ok"><div class="kpi-label">✅ Autenticadas (Token Real)</div><div class="kpi-value">${fmtNum(autenticadas)}</div><div class="kpi-sub">${total > 0 ? ((autenticadas / total) * 100).toFixed(1) : 0}%</div></div>
+    <div class="kpi-card ok"><div class="kpi-label">💰 Autenticadas c/ Saldo</div><div class="kpi-value">${fmtNum(comSaldo)}</div></div>
+    <div class="kpi-card warn"><div class="kpi-label">🌐 Virtuais (pool credencial)</div><div class="kpi-value">${fmtNum(virtuais)}</div><div class="kpi-sub">Sem token real ainda</div></div>
+    <div class="kpi-card bad"><div class="kpi-label">⛔ WAF/Playwright</div><div class="kpi-value">${fmtNum(waf)}</div><div class="kpi-sub">Precisa Playwright</div></div>
+    <div class="kpi-card dim"><div class="kpi-label">❌ Sem Token / Credencial</div><div class="kpi-value">${fmtNum(semToken)}</div></div>
+  `;
+
+  // Filters
+  const filtroStatus = $("#accountsFilterStatus")?.value || "";
+  const filtroEngine = $("#accountsFilterEngine")?.value || "";
+  const busca = ($("#accountsSearch")?.value || "").toLowerCase();
+
+  // Populate engine filter
+  const engines = [...new Set(contas.map(c => c.engine).filter(Boolean))].sort();
+  const selEngine = $("#accountsFilterEngine");
+  if (selEngine && selEngine.options.length <= 1) {
+    engines.forEach(e => { const o = document.createElement("option"); o.value = e; o.textContent = e; selEngine.appendChild(o); });
+  }
+
+  let filtered = contas.filter(c => {
+    const statusMatch = !filtroStatus ||
+      (filtroStatus === "autenticada" && c.tem_token && !c.fonte?.includes("Virtual")) ||
+      (filtroStatus === "virtual" && c.fonte?.includes("Virtual")) ||
+      (filtroStatus === "sem_token" && !c.tem_token && !c.fonte?.includes("Virtual")) ||
+      (filtroStatus === "com_saldo" && c.tem_saldo) ||
+      (filtroStatus === "sem_saldo" && !c.tem_saldo);
+    const engineMatch = !filtroEngine || c.engine === filtroEngine;
+    const searchMatch = !busca ||
+      (c.dominio?.toLowerCase().includes(busca)) ||
+      (c.casa?.toLowerCase().includes(busca)) ||
+      (c.engine?.toLowerCase().includes(busca)) ||
+      (c.conta_mask?.toLowerCase().includes(busca)) ||
+      (c.fonte?.toLowerCase().includes(busca)) ||
+      (c.status?.toLowerCase().includes(busca));
+    return statusMatch && engineMatch && searchMatch;
+  });
+
+  // Pagination
+  const page = state.pages.accounts;
+  const totalFiltered = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / state.PAGE_SIZE));
+  if (page > totalPages) { state.pages.accounts = totalPages; }
+  const startIdx = (state.pages.accounts - 1) * state.PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + state.PAGE_SIZE);
+
+  // Status badge
+  function getStatusBadge(c) {
+    if (c.tem_token && c.tem_saldo) return `<span class="pill ok">✅ AUTENTICADA + SALDO</span>`;
+    if (c.tem_token) return `<span class="pill blue">✅ AUTENTICADA</span>`;
+    if (c.fonte?.includes("Virtual")) return `<span class="pill warn">🌐 VIRTUAL</span>`;
+    if (c.engine === "WG/Gohal Lobby v7.6") return `<span class="pill bad">⛔ WAF/PLAYWRIGHT</span>`;
+    return `<span class="pill bad">❌ SEM TOKEN</span>`;
+  }
+
+  function getVirtualBadge(c) {
+    return c.fonte?.includes("Virtual")
+      ? `<span class="pill warn" style="font-size:var(--fs-xs)">🌐 VIRTUAL</span>`
+      : `<span class="pill ok" style="font-size:var(--fs-xs)">✅ REAL</span>`;
+  }
+
+  const rows = pageRows.map(c => {
+    const saldoStr = (c.brl > 0 || c.bonus > 0) ? fmtBRL(c.brl + c.bonus) : (c.gemas > 0 ? fmtNum(c.gemas) + " gemas" : "—");
+    return `<tr data-engine="${esc(c.engine)}" data-tipo="${c.fonte?.includes("Virtual") ? "virtual" : "real"}">
+      <td class="mono">${esc(c.dominio)}</td>
+      <td>${esc(c.casa)}</td>
+      <td>${esc(c.engine)}</td>
+      <td class="mono">${esc(c.conta_mask)}</td>
+      <td>${getStatusBadge(c)}</td>
+      <td class="mono">${saldoStr}</td>
+      <td>${getVirtualBadge(c)}</td>
+    </tr>`;
+  }).join("");
+
+  $("#tabAccounts tbody").innerHTML = rows;
+  renderPagination("accounts", page, totalPages, totalFiltered);
+  attachSort("tabAccounts");
+  attachFilter("accountsSearch", "tabAccounts");
+  $("#accountsFilterStatus").onchange = renderAccounts;
+  $("#accountsFilterEngine").onchange = renderAccounts;
+}
+
+function renderPagination(prefix, currentPage, totalPages, totalItems) {
+  const el = $(`#${prefix}Pagination`);
+  if (!el) return;
+  let html = `<span class="pagination-info">${fmtNum(totalItems)} itens · Página ${currentPage}/${totalPages}</span>`;
+  html += `<button class="pagination-btn" ${currentPage === 1 ? "disabled" : ""} onclick="goPage('${prefix}', ${currentPage - 1})">‹ Anterior</button>`;
+  html += `<button class="pagination-btn" ${currentPage === totalPages ? "disabled" : ""} onclick="goPage('${prefix}', ${currentPage + 1})">Próxima ›</button>`;
+  el.innerHTML = html;
+}
+
+window.goPage = (prefix, page) => {
+  state.pages[prefix] = page;
+  if (prefix === "accounts") renderAccounts();
+  else if (prefix === "balances") renderBalances();
+  else if (prefix === "coupons") renderCoupons();
+  else if (prefix === "spins") renderSpins();
+  else if (prefix === "casas") renderCasas();
+};
+
+// ===== Saldos Table =====
+function renderBalances() {
+  const saldos = state.data.saldos;
+  if (!saldos?.ok) return;
+
+  const contas = saldos.contas || [];
+  const zeradas = saldos.contas_zeradas || [];
+  const showZeros = $("#balancesShowZeros")?.checked || false;
+  const rowsData = showZeros ? [...contas, ...zeradas] : contas;
+
+  $("#balancesKpis").innerHTML = `
+    <div class="kpi-card ok"><div class="kpi-label">✅ Contas c/ Saldo</div><div class="kpi-value">${fmtNum(contas.length)}</div></div>
+    <div class="kpi-card dim"><div class="kpi-label">⭘ Contas Zeradas</div><div class="kpi-value">${fmtNum(zeradas.length)}</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">💰 Total BRL</div><div class="kpi-value">${fmtBRL(saldos.totais?.brl || 0)}</div></div>
+    <div class="kpi-card warn"><div class="kpi-label">🎁 Total Bônus</div><div class="kpi-value">${fmtBRL(saldos.totais?.bonus || 0)}</div></div>
+    <div class="kpi-card info"><div class="kpi-label">💎 Total Gemas</div><div class="kpi-value">${fmtNum(saldos.totais?.gemas || 0)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">📊 Medidas</div><div class="kpi-value">${fmtNum(saldos.contas_medidas || 0)}</div></div>
+  `;
+
+  const page = state.pages.balances;
+  const totalFiltered = rowsData.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / state.PAGE_SIZE));
+  if (page > totalPages) state.pages.balances = totalPages;
+  const startIdx = (state.pages.balances - 1) * state.PAGE_SIZE;
+  const pageRows = rowsData.slice(startIdx, startIdx + state.PAGE_SIZE);
+
+  const rows = pageRows.map(c => `
+    <tr>
+      <td class="mono">${esc(c.dominio)}</td>
+      <td class="mono">${esc(c.conta_mask || c.conta || "principal")}</td>
+      <td class="mono" style="font-variant-numeric:tabular-nums">${fmtBRL(c.brl)}</td>
+      <td class="mono" style="font-variant-numeric:tabular-nums">${fmtBRL(c.bonus)}</td>
+      <td style="font-variant-numeric:tabular-nums">${fmtNum(c.gemas || 0)}</td>
+      <td>${c.kyc ? '<span class="pill ok">sim</span>' : '<span class="pill dim">não</span>'}</td>
+      <td>${c.email_verificado ? '<span class="pill ok">sim</span>' : '<span class="pill dim">não</span>'}</td>
+    </tr>
+  `).join("");
+
+  $("#tabBalances tbody").innerHTML = rows;
+  renderPagination("balances", state.pages.balances, totalPages, totalFiltered);
+  attachSort("tabBalances");
+  attachFilter("balancesSearch", "tabBalances");
+  $("#balancesShowZeros").onchange = renderBalances;
+
+  const atualizado = saldos.atualizado_brt || saldos.gerado;
+  if (atualizado) {
+    const fmt = new Date(atualizado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    $("#balancesUpdated").textContent = `Última atualização: ${fmt} BRT · ${saldos.contas_medidas || 0} contas medidas · ${saldos.falhas?.length || 0} falhas`;
+  }
+}
+
+// ===== Cupons Table =====
+function renderCoupons() {
+  const items = state.data.cupons?.items || [];
+  const filtroHoje = $("#couponsFilterToday")?.checked ?? true;
+  const busca = ($("#couponsSearch")?.value || "").toLowerCase();
+  const hoje = todayBRT();
+  const hojeSlash = hoje.replace(/-/g, "/").slice(5);
+
+  let filtered = items.filter(c => {
+    if (filtroHoje && !isTodayBRT(c.time)) return false;
+    if (!busca) return true;
+    const hay = `${c.time} ${c.chat || ""} ${(c.codes || []).join(" ")} ${c.domain} ${c.detail || ""}`.toLowerCase();
+    return hay.includes(busca);
+  });
+
+  const page = state.pages.coupons;
+  const totalFiltered = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / state.PAGE_SIZE));
+  if (page > totalPages) state.pages.coupons = totalPages;
+  const startIdx = (state.pages.coupons - 1) * state.PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + state.PAGE_SIZE);
+
+  const rows = pageRows.map(c => `
+    <tr>
+      <td>${esc(c.time)}</td>
+      <td>${esc(c.chat || "—")}</td>
+      <td>${esc((c.codes || []).join(", "))}</td>
+      <td class="mono">${esc(c.domain)}</td>
+      <td>${c.applied ? '<span class="pill ok">✅ Aplicado</span>' : '<span class="pill warn">⏳ Pendente</span>'}</td>
+      <td class="dim">${esc(c.detail || "")}</td>
+    </tr>
+  `).join("");
+
+  $("#tabCoupons tbody").innerHTML = rows;
+  renderPagination("coupons", state.pages.coupons, totalPages, totalFiltered);
+  attachSort("tabCoupons");
+  attachFilter("couponsSearch", "tabCoupons");
+  $("#couponsFilterToday").onchange = renderCoupons;
+}
+
+// ===== Roletas & Giros Table =====
+function renderSpins() {
+  const wn = state.data.wins?.items || [];
+  const filterType = $("#spinsFilterType")?.value || "";
+  const busca = ($("#spinsSearch")?.value || "").toLowerCase();
+  const hoje = todayBRT();
+  const hojeSlash = hoje.replace(/-/g, "/").slice(5);
+
+  const todayWins = wn.filter(w => isTodayBRT(w.horario || w.ts));
+
+  const filtered = todayWins.filter(w => {
+    const typeMatch = !filterType || w.source === filterType;
+    const searchMatch = !busca || w.house.toLowerCase().includes(busca) ||
+      (w.account || "").toLowerCase().includes(busca) ||
+      (w.prize || "").toLowerCase().includes(busca) ||
+      (w.detail || "").toLowerCase().includes(busca);
+    return typeMatch && searchMatch;
+  });
+
+  const page = state.pages.spins;
+  const totalFiltered = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / state.PAGE_SIZE));
+  if (page > totalPages) state.pages.spins = totalPages;
+  const startIdx = (state.pages.spins - 1) * state.PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + state.PAGE_SIZE);
+
+  const sourceColors = { applied: "var(--ok)", checkin: "var(--blue)", roulette: "var(--warn)", freespin: "var(--info)" };
+  const sourcePill = { applied: "p-ok", checkin: "p-blue", roulette: "p-warn", freespin: "p-info" };
+
+  const rows = pageRows.map(w => {
+    const borderColor = sourceColors[w.source] || "var(--dim)";
+    const pillClass = sourcePill[w.source] || "p-dim";
+
+    let tipoLabel = w.source;
+    if (w.source === "roleta" && w.house === "bingu.bet") tipoLabel = "Bingu • Roleta Grátis";
+    else if (w.source === "freespin") tipoLabel = "FreeSpin • " + (w.prize || "Pragmatic");
+    else if (w.source === "roleta") tipoLabel = "Roleta • " + (w.house || "");
+    else if (w.source === "checkin") tipoLabel = "Check-in";
+    else if (w.source === "applied" || w.source === "cupom") tipoLabel = "Cupom Aplicado";
+
+    let ganhoHtml = "";
+    if (w.saldo_ganho !== null && w.saldo_ganho !== undefined && Number(w.saldo_ganho) !== 0) {
+      ganhoHtml = `<span style="color:var(--ok)">+${fmtBRL(w.saldo_ganho)}</span>`;
+    } else if (w.gemas_ganhas && Number(w.gemas_ganhas) > 0) {
+      ganhoHtml = `<span style="color:var(--blue)">+${esc(w.gemas_ganhas)} gemas</span>`;
+    }
+    if (w.source === "freespin" && w.saldo_atual !== null && w.saldo_atual !== undefined) {
+      ganhoHtml += ganhoHtml ? ` <span class="dim">(${fmtBRL(w.saldo_atual)} total)</span>` : `${fmtBRL(w.saldo_atual)} <span class="dim">(total)</span>`;
+    }
+
+    return `<tr style="border-left:3px solid ${borderColor};">
+      <td class="mono">${esc(w.horario || w.ts)}</td>
+      <td><span class="pill ${pillClass}">${esc(tipoLabel)}</span></td>
+      <td><strong>${esc(w.house)}</strong></td>
+      <td class="mono">${esc(w.account || "—")}</td>
+      <td class="dim" style="max-width:300px">${esc(w.prize || "")}</td>
+      <td class="mono">${ganhoHtml}</td>
+      <td class="dim">${esc(w.detail || "")}</td>
+    </tr>`;
+  }).join("");
+
+  $("#tabSpins tbody").innerHTML = rows;
+  renderPagination("spins", state.pages.spins, totalPages, totalFiltered);
+  attachSort("tabSpins");
+  attachFilter("spinsSearch", "tabSpins");
+}
+
+// ===== Funil =====
+function renderFunnel() {
+  const fn = state.data.funnel?.funil || {};
+  const received = fn.recebidos || 0;
+  const tested = fn.tentativas || 0;
+  const applied = fn.aplicados || 0;
+  const invalid = fn.invalid || 0;
+  const deposit = fn.deposit_only || 0;
+  const pending = received - applied - invalid - deposit;
+  const successRate = tested > 0 ? ((applied / tested) * 100).toFixed(1) : "0";
+
+  $("#funnelKpis").innerHTML = `
+    <div class="kpi-card ok"><div class="kpi-label">📥 Recebidos</div><div class="kpi-value">${fmtNum(received)}</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">🔍 Testados</div><div class="kpi-value">${fmtNum(tested)}</div></div>
+    <div class="kpi-card ok"><div class="kpi-label">✅ Aplicados</div><div class="kpi-value">${fmtNum(applied)}</div></div>
+    <div class="kpi-card bad"><div class="kpi-label">❌ Inválidos</div><div class="kpi-value">${fmtNum(invalid)}</div></div>
+    <div class="kpi-card warn"><div class="kpi-label">💳 Só Depósito</div><div class="kpi-value">${fmtNum(deposit)}</div></div>
+    <div class="kpi-card info"><div class="kpi-label">📊 Taxa Sucesso</div><div class="kpi-value">${successRate}%</div></div>
+  `;
+
+  const rows = [
+    { etapa: "Recebidos (códigos únicos)", val: fmtNum(received), pct: "—" },
+    { etapa: "Testados", val: fmtNum(tested), pct: tested ? ((tested / received) * 100).toFixed(1) + "%" : "—" },
+    { etapa: "Aplicados ✅", val: fmtNum(applied), pct: tested ? ((applied / tested) * 100).toFixed(1) + "%" : "—" },
+    { etapa: "Inválidos ❌", val: fmtNum(invalid), pct: tested ? ((invalid / tested) * 100).toFixed(1) + "%" : "—" },
+    { etapa: "Só Depósito 💳", val: fmtNum(deposit), pct: tested ? ((deposit / tested) * 100).toFixed(1) + "%" : "—" },
+    { etapa: "Pendentes (sem veredito)", val: fmtNum(pending), pct: "—" }
+  ].map(r => `<tr><td>${esc(r.etapa)}</td><td class="mono" style="font-variant-numeric:tabular-nums">${r.val}</td><td class="dim">${r.pct}</td></tr>`).join("");
+
+  $("#tabFunnel tbody").innerHTML = rows;
+  attachSort("tabFunnel");
+}
+
+// ===== Expired / Diagnóstico =====
+function renderExpired() {
+  const exp = state.data.expired || {};
+  if (!exp.ok) return;
+
+  const r = exp.resumo || {};
+  const chromeSyncHouses = new Set(["jogatudo.com", "pixejoga.com", "trevinho.com"]);
+
+  // Summary KPIs
+  document.querySelectorAll("#page-funnel .kpi-card").forEach((el, i) => {
+    // The funnel KPIs are already rendered, we don't override them here
+  });
+
+  // We'll render the tables directly
+  const renderTable = (containerId, data, columns, rowFn, emptyMsg) => {
+    const el = $(`#${containerId}`);
+    if (!el) return;
+    if (!data.length) {
+      el.innerHTML = `<thead><tr>${columns.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody><tr><td colspan="${columns.length}" class="dim" style="text-align:center">${emptyMsg}</td></tr></tbody>`;
+      return;
+    }
+    const head = `<thead><tr>${columns.map(c => `<th data-col="${c.toLowerCase().replace(/\s+/g, "_")}">${c}</th>`).join("")}</tr></thead>`;
+    const body = data.map(rowFn).join("");
+    el.innerHTML = head + `<tbody>${body}</tbody>`;
+    attachSort(containerId);
+  };
+
+  // Chrome Ativo
+  renderTable("tabChromeActive", exp.chrome_ativo || [], ["Domínio", "Engine", "Status"],
+    c => `<tr><td class="mono">${esc(c.dominio)}</td><td>${esc(c.engine)}</td><td><span class="pill ok">✅ Sessão ativa</span></td></tr>`,
+    "Nenhuma sessão ativa via cookie"
+  );
+
+  // Chrome Renovação
+  renderTable("tabChromeRenew", exp.chrome_renovacao || [], ["Domínio", "Engine", "Status", "Ação"],
+    c => `<tr><td class="mono">${esc(c.dominio)}</td><td>${esc(c.engine)}</td><td><span class="pill ${c.status === "SALDO_FALHA" ? "bad" : "warn"}">${esc(c.status)}</span></td><td><button class="btn btn-secondary btn-sm" onclick="healDomain('${esc(c.dominio)}')">🔄 Renovar no Chrome</button></td></tr>`,
+    "Nenhuma renovação necessária"
+  );
+
+  // API OK
+  renderTable("tabApiOk", exp.api_direta_ok || [], ["Domínio", "Engine", "Status", "Fonte"],
+    c => `<tr><td class="mono">${esc(c.dominio)}</td><td>${esc(c.engine)}</td><td><span class="pill ok">✅ ${esc(c.status)}</span></td><td><span class="pill ${c.fonte === "Ao vivo" ? "ok" : "dim"}">${esc(c.fonte)}</span></td></tr>`,
+    "Nenhum"
+  );
+
+  // API Expirado
+  renderTable("tabApiExpired", exp.api_direta_expirado || [], ["Domínio", "Engine", "Status", "Fonte", "Ação"],
+    c => `<tr><td class="mono">${esc(c.dominio)}</td><td>${esc(c.engine)}</td><td><span class="pill ${c.status === "SEM_TOKEN" ? "bad" : "warn"}">${esc(c.status)}</span></td><td><span class="pill ${c.fonte === "FALHA_LOGIN" ? "bad" : "dim"}">${esc(c.fonte)}</span></td><td><button class="btn btn-secondary btn-sm" onclick="healDomain('${esc(c.dominio)}')">🔄 Renovar token</button></td></tr>`,
+    "Nenhum"
+  );
+
+  // Cooldown
+  const cd = exp.cooldown || [];
+  if (cd.length) {
+    $("#tabCooldown").innerHTML = `<thead><tr><th data-col="dominio">Domínio</th><th data-col="conta">Conta</th><th data-col="tentativas">Tentativas</th><th data-col="ultima_falha">Última Falha</th><th data-col="cooldown">Cooldown Restante</th></tr></thead><tbody>` +
+      cd.map(c => `<tr><td class="mono">${esc(c.dominio)}</td><td>${esc(c.conta)}</td><td class="mono">${c.tentativas}</td><td class="mono">${fmtTime(c.ultima_falha * 1000)}</td><td class="mono">${Math.ceil(c.cooldown_restante_seg / 60)} min</tr>`).join("") +
+      `</tbody>`;
+  } else {
+    $("#tabCooldown").innerHTML = `<thead><tr><th>Domínio</th><th>Conta</th><th>Tentativas</th><th>Última Falha</th><th>Cooldown</th></tr></thead><tbody><tr><td colspan="5" class="dim" style="text-align:center">Nenhum</td></tr></tbody>`;
+  }
+  attachSort("tabCooldown");
+}
+
+// ===== Casas Table =====
+function renderCasas() {
+  const cs = state.data.casas;
+  if (!cs?.ok) return;
+
+  const casas = cs.casas || [];
+  const total = cs.total || 0;
+
+  // KPIs
+  const comCoupon = casas.filter(c => c.has_coupon_field === "sim").length;
+  const provavelCoupon = casas.filter(c => c.has_coupon_field === "provável").length;
+  const semCoupon = casas.filter(c => c.has_coupon_field === "não").length;
+  const comToken = casas.filter(c => c.token).length;
+  const engines = [...new Set(casas.map(c => c.engine).filter(Boolean))].sort();
+
+  $("#casasKpis").innerHTML = `
+    <div class="kpi-card ok"><div class="kpi-label">✅ Tem Campo Cupom</div><div class="kpi-value">${fmtNum(comCoupon)}</div><div class="kpi-sub">${total > 0 ? ((comCoupon / total) * 100).toFixed(1) : 0}%</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">🔵 Provável Campo Cupom</div><div class="kpi-value">${fmtNum(provavelCoupon)}</div><div class="kpi-sub">${total > 0 ? ((provavelCoupon / total) * 100).toFixed(1) : 0}%</div></div>
+    <div class="kpi-card warn"><div class="kpi-label">❌ Sem Campo Cupom</div><div class="kpi-value">${fmtNum(semCoupon)}</div><div class="kpi-sub">${total > 0 ? ((semCoupon / total) * 100).toFixed(1) : 0}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">❓ Desconhecido</div><div class="kpi-value">${fmtNum(casas.filter(c => c.has_coupon_field === "desconhecido").length)}</div></div>
+    <div class="kpi-card info"><div class="kpi-label">🔑 Com Token</div><div class="kpi-value">${fmtNum(comToken)}</div><div class="kpi-sub">${total > 0 ? ((comToken / total) * 100).toFixed(1) : 0}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">🏠 Total Casas</div><div class="kpi-value">${fmtNum(total)}</div><div class="kpi-sub">${engines.length} engines</div></div>
+  `;
+
+  // Filters
+  const filtroCoupon = $("#casasFilterCoupon")?.value || "";
+  const filtroEngine = $("#casasFilterEngine")?.value || "";
+  const busca = ($("#casasSearch")?.value || "").toLowerCase();
+
+  // Populate engine filter
+  const selEngine = $("#casasFilterEngine");
+  if (selEngine && selEngine.options.length <= 1) {
+    engines.forEach(e => { const o = document.createElement("option"); o.value = e; o.textContent = e; selEngine.appendChild(o); });
+  }
+
+  let filtered = casas.filter(c => {
+    const couponMatch = !filtroCoupon || c.has_coupon_field === filtroCoupon;
+    const engineMatch = !filtroEngine || c.engine === filtroEngine;
+    const searchMatch = !busca ||
+      (c.house?.toLowerCase().includes(busca)) ||
+      (c.dominio?.toLowerCase().includes(busca)) ||
+      (c.engine?.toLowerCase().includes(busca)) ||
+      (c.state?.toLowerCase().includes(busca)) ||
+      (c.has_coupon_field?.toLowerCase().includes(busca));
+    return couponMatch && engineMatch && searchMatch;
+  });
+
+  // Pagination
+  const page = state.pages.casas;
+  const totalFiltered = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / state.PAGE_SIZE));
+  if (page > totalPages) { state.pages.casas = totalPages; }
+  const startIdx = (state.pages.casas - 1) * state.PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + state.PAGE_SIZE);
+
+  // Coupon field badge
+  function getCouponBadge(c) {
+    const v = c.has_coupon_field;
+    if (v === "sim") return `<span class="pill ok">✅ SIM</span>`;
+    if (v === "provável") return `<span class="pill blue">🔵 PROVÁVEL</span>`;
+    if (v === "não") return `<span class="pill bad">❌ NÃO</span>`;
+    return `<span class="pill dim">❓ DESCONHECIDO</span>`;
+  }
+
+  const rows = pageRows.map(c => `
+    <tr data-engine="${esc(c.engine)}" data-coupon="${c.has_coupon_field}">
+      <td class="mono"><strong>${esc(c.house)}</strong></td>
+      <td class="mono">${esc(c.dominio)}</td>
+      <td>${esc(c.engine)}</td>
+      <td>${getCouponBadge(c)}</td>
+      <td>${esc(c.state)}</td>
+      <td>${c.token ? '<span class="pill ok">✅</span>' : '<span class="pill dim">—</span>'}</td>
+      <td class="mono">${esc(c.accounts || 0)}</td>
+      <td class="mono">${c.last_ok ? esc(c.last_ok) : "---"}</td>
+      <td>${c.last_status ? `<span class="pill ${c.last_status === "OK" ? "ok" : "bad"}">${esc(c.last_status)}</span>` : '<span class="pill dim">---</span>'}</td>
+    </tr>`).join("");
+
+  $("#tabCasas tbody").innerHTML = rows;
+  renderPagination("casas", page, totalPages, totalFiltered);
+  attachSort("tabCasas");
+  attachFilter("casasSearch", "tabCasas");
+  $("#casasFilterCoupon").onchange = renderCasas;
+  $("#casasFilterEngine").onchange = renderCasas;
+}
+
+// ===== BR Tunnel Health =====
+function renderBRtunnel() {
+  const bt = state.data.brtunnel || {};
+  if (!bt.ok) return;
+
+  const el = $("#brTunnelCard");
+  if (!el) return;
+
+  const status = bt.status || "unknown";
+  const listening = bt.listening;
+  const zombies = bt.zombie_sshd_count || 0;
+  const activeConns = bt.active_connections || 0;
+
+  let statusClass = "dim";
+  let statusIcon = "❓";
+  let statusText = "Desconhecido";
+  if (status === "healthy") { statusClass = "ok"; statusIcon = "✅"; statusText = "Saudável"; }
+  else if (status === "degraded") { statusClass = "warn"; statusIcon = "⚠️"; statusText = "Degradado"; }
+  else if (status === "offline") { statusClass = "bad"; statusIcon = "❌"; statusText = "Offline"; }
+
+  el.innerHTML = `
+    <div class="kpi-card ${statusClass}">
+      <div class="kpi-label">${statusIcon} Túnel BR (porta ${bt.port || 18118})</div>
+      <div class="kpi-value">${statusText}</div>
+      <div class="kpi-sub">${listening ? "✅ Escutando" : "❌ Não escutando"} · ${activeConns} conexões ativas · ${zombies} sshd zumbis</div>
+    </div>
+  `;
+}
+
+// ===== Chrome Cookie-Sync Status =====
+function renderChromeSync() {
+  const cs = state.data.chromesync || {};
+  if (!cs.ok) return;
+
+  const el = $("#chromeSyncCard");
+  if (!el) return;
+
+  const r = cs.resumo || {};
+  const casas = cs.casas || [];
+
+  const statusIcon = (s) => {
+    if (s === "active") return "✅";
+    if (s === "cookie_available") return "🍪";
+    if (s === "cookie_partial") return "⚠️";
+    return "❌";
+  };
+
+  const statusClass = (s) => {
+    if (s === "active") return "ok";
+    if (s === "cookie_available") return "blue";
+    if (s === "cookie_partial") return "warn";
+    return "bad";
+  };
+
+  const rows = casas.map(c => `
+    <tr>
+      <td class="mono">${esc(c.dominio)}</td>
+      <td>${esc(c.engine)}</td>
+      <td><span class="pill ${statusClass(c.status)}">${statusIcon(c.status)} ${esc(c.status)}</span></td>
+      <td>${c.has_jwt ? "✅ JWT" : c.has_session ? "🍪 Sessão" : "—"}</td>
+      <td>${c.vigia_ok ? "✅" : "❌"}</td>
+    </tr>
+  `).join("");
+
+  el.innerHTML = `
+    <div class="kpi-card ${r.active > 0 ? "ok" : "warn"}">
+      <div class="kpi-label">🍪 Chrome Cookie-Sync</div>
+      <div class="kpi-value">${r.active || 0}/${r.total || 0} ativas</div>
+      <div class="kpi-sub">${r.cookie_available || 0} com cookie disponível · ${r.offline || 0} offline</div>
+    </div>
+    <div class="table-wrap" style="margin-top:var(--space-md)">
+      <table id="tabChromeSync">
+        <thead><tr><th>Domínio</th><th>Engine</th><th>Status</th><th>Token/Cookie</th><th>Vigia OK</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  attachSort("tabChromeSync");
+}
+
+// ===== Serviços & Logs =====
+function renderServices() {
+  const st = state.data.status;
+  if (!st) return;
+
+  const svcs = st.services || {};
+  const rows = Object.entries(svcs).map(([name, status]) => {
+    const ok = status === "active";
+    return `<tr><td class="mono">${esc(name.replace("monitor-", ""))}</td><td>${ok ? '<span class="pill ok">✅ ativo</span>' : `<span class="pill bad">❌ ${esc(status)}</span>`}</td></tr>`;
+  }).join("");
+
+  $("#tabServices tbody").innerHTML = rows;
+  attachSort("tabServices");
+
+  const si = st.sistema || {};
+  const sysRows = [
+    ["Disco livre", esc(si.disco_livre || "—")],
+    ["Disco uso", `${esc(si.disco_pct || "?")}%`],
+    ["Load", esc((si.load || []).join(" · "))],
+    ["Uptime", esc(si.uptime || "—")],
+    ["Git commit", esc(si.git_commit || "sem git")],
+    ["Arquivos alterados", esc(si.git_alterados || "0")]
+  ].map(([k, v]) => `<tr><td>${k}</td><td class="mono">${v}</td></tr>`).join("");
+
+  $("#tabSystem tbody").innerHTML = sysRows;
+}
+
+function renderLogs() {
+  const lg = state.data.logs;
+  if (!lg?.ok) return;
+
+  const lines = String(lg.logs || "").split("\n").filter(l => l.trim());
+  const showTail = $("#logsTail")?.checked ?? true;
+  const displayLines = showTail ? lines.slice(-200) : lines;
+
+  const key = displayLines.slice(-5).join("|") + displayLines.length;
+  if (key === state.lastLogKey && !state.logsPaused) return;
+  state.lastLogKey = key;
+
+  const html = displayLines.map(l => {
+    const m = l.match(/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]\s+\[(\w+)\]\s*(.*)$/);
+    if (!m) return `<div class="log-line"><span class="log-msg">${esc(l)}</span></div>`;
+    const [, ts, lv, msg] = m;
+    const cls = ["WARN", "ERROR", "FATAL"].includes(lv) ? lv.toLowerCase() : lv.toLowerCase();
+    return `<div class="log-line"><span class="log-time">${esc(ts)}</span><span class="log-level ${cls}">${esc(lv)}</span><span class="log-msg">${esc(msg)}</span></div>`;
+  }).join("");
+
+  $("#logsContainer").innerHTML = html;
+  $("#logsContainer").scrollTop = 0;
+}
+
+// ===== Heal Domain =====
+async function healDomain(domain) {
+  if (!confirm(`Disparar renovação imediata de token para ${domain}?`)) return;
+  try {
+    const resp = await fetch(`/api/public/heal?domain=${encodeURIComponent(domain)}`, { method: "POST" });
+    const data = await resp.json();
+    alert(data.ok ? `✅ ${data.detail}` : `❌ ${data.erro || data.detail}`);
+    fetchAll();
+  } catch (e) {
+    alert("Erro: " + e.message);
+  }
+}
+
+// ===== Navigation =====
+function initTabs() {
+  // Desktop sidebar
+  $$(".nav-link").forEach(btn => {
+    btn.onclick = () => {
+      const page = btn.dataset.page;
+      $$(".nav-link").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-selected", "true");
+      $$(".page").forEach(p => p.classList.remove("active"));
+      $(`#page-${page}`)?.classList.add("active");
+      // Close mobile sidebar
+      $("#sidebar")?.classList.remove("open");
+      $("#sidebarOverlay")?.classList.remove("open");
+    };
+  });
+
+  // Mobile bottom nav
+  $$(".mobile-nav-btn").forEach(btn => {
+    btn.onclick = () => {
+      const page = btn.dataset.page;
+      $$(".mobile-nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      $$(".nav-link").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+      $(`.nav-link[data-page="${page}"]`)?.classList.add("active");
+      $$(".page").forEach(p => p.classList.remove("active"));
+      $(`#page-${page}`)?.classList.add("active");
+    };
+  });
+
+  // Sidebar toggle
+  $("#sidebarToggle")?.addEventListener("click", () => {
+    $("#sidebar")?.classList.toggle("open");
+    $("#sidebarOverlay")?.classList.toggle("open");
+  });
+  $("#sidebarOverlay")?.addEventListener("click", () => {
+    $("#sidebar")?.classList.remove("open");
+    $("#sidebarOverlay")?.classList.remove("open");
+  });
+
+  // Show sidebar toggle on mobile
+  if (window.innerWidth <= 1024) {
+    $("#sidebarToggle").style.display = "flex";
+  }
+}
+
+function updateNavBadges() {
+  const acc = state.data.accounts || {};
+  const saldos = state.data.saldos || {};
+  const cp = state.data.cupons || {};
+  const wn = state.data.wins?.items || [];
+
+  $("#badgeAccounts").textContent = fmtNum(acc.total || 0);
+  $("#badgeBalances").textContent = fmtNum((saldos.contas?.length || 0) + (saldos.contas_zeradas?.length || 0));
+  $("#badgeCoupons").textContent = fmtNum(cp.items?.length || 0);
+  const todayCount = wn.filter(w => isTodayBRT(w.horario || w.ts)).length;
+  $("#badgeSpins").textContent = fmtNum(todayCount);
+}
+
+// ===== Table Sorting =====
+function attachSort(tableId) {
+  const table = $(`#${tableId}`);
+  if (!table) return;
+  $$("th[data-col]", table).forEach(th => {
+    th.style.cursor = "pointer";
+    th.onclick = () => {
+      const col = th.dataset.col;
+      const tbody = table.querySelector("tbody");
+      if (!tbody) return;
+      const rows = [...tbody.querySelectorAll("tr")];
+      const colIndex = [...th.parentNode.children].indexOf(th);
+      const isNum = ["brl", "bonus", "gemas", "xp", "kyc", "email", "tentativas", "cooldown", "val", "applied", "invalid", "deposit", "codes", "tokens", "total", "giros", "cupom"].includes(col);
+      if (state.sort.col === col && state.sort.table === tableId) state.sort.dir *= -1;
+      else { state.sort.col = col; state.sort.dir = 1; state.sort.table = tableId; }
+      rows.sort((a, b) => {
+        const ca = a.cells[colIndex]; const cb = b.cells[colIndex];
+        if (!ca || !cb) return 0;
+        let va = ca.textContent.trim(); let vb = cb.textContent.trim();
+        if (isNum) { va = Number(va.replace(/[^\d.-]/g, "")) || 0; vb = Number(vb.replace(/[^\d.-]/g, "")) || 0; }
+        return (va > vb ? 1 : va < vb ? -1 : 0) * state.sort.dir;
+      });
+      rows.forEach(r => tbody.appendChild(r));
+      $$("th", table).forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
+      th.classList.add(state.sort.dir === 1 ? "sorted-asc" : "sorted-desc");
+    };
+  });
+}
+
+function attachFilter(inputId, tableId) {
+  const input = $(`#${inputId}`);
+  const table = $(`#${tableId}`);
+  if (!input || !table) return;
+  let debounce = null;
+  input.oninput = () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const term = input.value.toLowerCase();
+      $$("tbody tr", table).forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(term) ? "" : "none";
+      });
+    }, 120);
+  };
+}
+
+// ===== Tooltips =====
+function initTooltips() {
+  const tooltip = $("#tooltip");
+  if (!tooltip) return;
+  $$("[data-tooltip]").forEach(el => {
+    el.addEventListener("mouseenter", e => {
+      tooltip.textContent = el.dataset.tooltip;
+      tooltip.style.opacity = "1";
+      tooltip.style.pointerEvents = "none";
+      const r = el.getBoundingClientRect();
+      tooltip.style.left = (r.left + r.width / 2 - tooltip.offsetWidth / 2) + "px";
+      tooltip.style.top = (r.top - tooltip.offsetHeight - 8) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tooltip.style.opacity = "0"; });
+  });
+}
+
+// ===== Log Controls =====
+$("#pauseLogs")?.addEventListener("click", e => {
+  state.logsPaused = !state.logsPaused;
+  e.target.textContent = state.logsPaused ? "▶ Retomar" : "⏸ Pausar";
+});
+$("#clearLogs")?.addEventListener("click", () => {
+  $("#logsContainer").innerHTML = "";
+  state.lastLogKey = "";
+});
+$("#logsTail")?.addEventListener("change", renderLogs);
+$("#feedFilterToday")?.addEventListener("change", renderFeed);
+$("#feedSearch")?.addEventListener("input", () => { clearTimeout(window.feedDebounce); window.feedDebounce = setTimeout(renderFeed, 150); });
+
+// ===== Manual Refresh =====
+$("#manualRefresh")?.addEventListener("click", fetchAll);
+
+// ===== Auto Refresh =====
+let refreshTimer;
+function scheduleRefresh() {
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => fetchAll(false), 30000); // 30s
+}
+
+// ===== Init =====
+fetchAll();
+scheduleRefresh();
+
+// Handle visibility change
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) fetchAll();
+});
+</script>
+</body>
+</html>
