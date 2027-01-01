@@ -17,7 +17,7 @@
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>bet-monitor · Painel Público</title>
+<title>monitor · Painel Público</title>
 <style>
 :root{
   --bg:#0a0c0f;--card:#12161c;--card2:#181e26;--line:#26303c;--txt:#eef2f7;--dim:#8a98ad;
@@ -268,7 +268,7 @@ td.mono, th.mono{font-variant-numeric:tabular-nums;text-align:right}
 </style>
 </head>
 <body>
-<div id="betmon-unified-switcher" style="position:relative;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="../index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">⚡ Central Operacional (11 Abas)</a><a href="../cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="../public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">📊 Painel /public Original (101KB)</a><a href="../mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
+<div id="monitor-unified-switcher" style="position:relative;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="../index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">⚡ Central Operacional (11 Abas)</a><a href="../cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="../public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">📊 Painel /public Original (101KB)</a><a href="../mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
 <div class="app-shell">
   <!-- Header -->
   <header class="header">
@@ -276,7 +276,7 @@ td.mono, th.mono{font-variant-numeric:tabular-nums;text-align:right}
       <button class="btn btn-ghost" id="sidebarToggle" aria-label="Abrir menu" style="display:none">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <h1 class="header-title">bet-monitor <small>Painel Público</small></h1>
+      <h1 class="header-title">monitor <small>Painel Público</small></h1>
     </div>
     <div class="header-actions">
       <span class="badge-pill" id="lastUpdate">—</span>
@@ -730,7 +730,7 @@ td.mono, th.mono{font-variant-numeric:tabular-nums;text-align:right}
   </nav>
 </div>
 
-<footer class="footer" id="rodape">bet-monitor · painel público read-only · atualizado <span id="footerTime">—</span></footer>
+<footer class="footer" id="rodape">monitor · painel público read-only · atualizado <span id="footerTime">—</span></footer>
 
 <script>
 // ===== Utilities =====
@@ -1762,7 +1762,7 @@ function renderServices() {
   const svcs = st.services || {};
   const rows = Object.entries(svcs).map(([name, status]) => {
     const ok = status === "active";
-    return `<tr><td class="mono">${esc(name.replace("betmon-", ""))}</td><td>${ok ? '<span class="pill ok">✅ ativo</span>' : `<span class="pill bad">❌ ${esc(status)}</span>`}</td></tr>`;
+    return `<tr><td class="mono">${esc(name.replace("monitor-", ""))}</td><td>${ok ? '<span class="pill ok">✅ ativo</span>' : `<span class="pill bad">❌ ${esc(status)}</span>`}</td></tr>`;
   }).join("");
 
   $("#tabServices tbody").innerHTML = rows;

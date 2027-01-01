@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bet Monitor" />
+  <meta name="apple-mobile-web-app-title" content="Monitor" />
   <meta name="theme-color" content="#070b14" />
-  <title>Bet Monitor · Painel Gratuito (Sem Azure)</title>
+  <title>Monitor · Painel Gratuito (Sem Azure)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -92,13 +92,13 @@
   </style>
 </head>
 <body>
-<div id="betmon-unified-switcher" style="position:relative;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="./index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">⚡ Central Operacional (11 Abas)</a><a href="./cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="./public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📊 Painel /public Original (101KB)</a><a href="./mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">📱 Compacto</a></div>
+<div id="monitor-unified-switcher" style="position:relative;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="./index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">⚡ Central Operacional (11 Abas)</a><a href="./cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="./public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📊 Painel /public Original (101KB)</a><a href="./mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">📱 Compacto</a></div>
   <header class="sticky top-0 z-30 glass border-x-0 border-t-0 px-4 py-3" style="padding-top: calc(12px + env(safe-area-inset-top));">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Bet Monitor</h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Monitor</h1>
           <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full badge-ok">100% Grátis · Sem Azure</span>
         </div>
         <p id="subUpdated" class="text-[11px] text-slate-400 mt-0.5 truncate">Carregando snapshot...</p>
@@ -143,7 +143,7 @@
   <div id="toast" class="toast">Copiado!</div>
 
   <script>
-    const WORKER_HEALTH = "https://betmon-keepalive.davilima0987.workers.dev/health";
+    const WORKER_HEALTH = "https://monitor-keepalive.davilima0987.workers.dev/health";
     const TABS = [
       { id: "resumo", label: "Resumo" },
       { id: "casas", label: "Casas" },
@@ -300,7 +300,7 @@
             <h2 class="text-sm font-bold">⚡ Automação Gratuita Ativa</h2>
             <div class="space-y-2 text-xs">
               <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
-                <div><p class="font-semibold">betmon-cloud (GitHub Actions)</p><p class="text-[10px] text-slate-400">Último ciclo: ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}</p></div>
+                <div><p class="font-semibold">monitor-cloud (GitHub Actions)</p><p class="text-[10px] text-slate-400">Último ciclo: ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}</p></div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-ok">GRÁTIS</span>
               </div>
               <div class="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2">
@@ -487,8 +487,8 @@
             </div>
             <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 space-y-1">
               <p class="font-bold text-emerald-300">Nova hospedagem 100% Gratuita (sem Azure)</p>
-              <p class="text-slate-300">• <strong>Painel HTTPS 24/7:</strong> GitHub Pages (<code>betmon-iphone</code>) — ONLINE agora.</p>
-              <p class="text-slate-300">• <strong>Watcher + Cupons:</strong> <code>betmon-cloud</code> (GitHub Actions, grátis) — último ciclo ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}.</p>
+              <p class="text-slate-300">• <strong>Painel HTTPS 24/7:</strong> GitHub Pages (<code>monitor-iphone</code>) — ONLINE agora.</p>
+              <p class="text-slate-300">• <strong>Watcher + Cupons:</strong> <code>monitor-cloud</code> (GitHub Actions, grátis) — último ciclo ${shortIso(infra.github_actions?.betmon_cloud_last_cycle)}.</p>
               <p class="text-slate-300">• <strong>Roletas 82 casas:</strong> <code>alegrabr-cloud</code> (GitHub Actions, grátis) — última execução ${shortIso(infra.github_actions?.alegrabr_last_utc)}.</p>
               <p class="text-slate-300">• <strong>Cloudflare Worker:</strong> <code>/health</code> OK · <code>/coupons</code> ${esc(infra.worker_coupons_note || "HTTP 500")} (patch pronto em <code>cf-worker/worker.js</code>).</p>
             </div>
@@ -497,7 +497,7 @@
         </div>
 
         <div class="glass rounded-2xl p-4 space-y-2.5">
-          <h2 class="text-sm font-bold">Histórico de Ciclos (betmon-cloud)</h2>
+          <h2 class="text-sm font-bold">Histórico de Ciclos (monitor-cloud)</h2>
           <div class="overflow-x-auto no-scrollbar">
             <table class="w-full text-left text-[11px]">
               <thead class="text-slate-400 border-b border-slate-800">

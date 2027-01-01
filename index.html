@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BetMonitor · Central Operacional</title>
+<title>Monitor · Central Operacional</title>
 <style>
   :root, html[data-theme="dark"] {
     --bg: #090b10;
@@ -416,14 +416,14 @@
 </style>
 </head>
 <body>
-<div id="betmon-unified-switcher" style="position:sticky;top:0;z-index:99999;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="./index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">⚡ Central Operacional (11 Abas)</a><a href="./cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="./public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📊 Painel /public Original (101KB)</a><a href="./mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
+<div id="monitor-unified-switcher" style="position:sticky;top:0;z-index:99999;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 12px;background:rgba(2,6,23,.96);border-bottom:1px solid rgba(16,185,129,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(10px);"><span style="font-size:10px;font-weight:800;color:#6ee7b7;letter-spacing:.04em;text-transform:uppercase;margin-right:2px;white-space:nowrap;">Painéis Completos:</span><a href="./index.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:#10b981;color:#022c22;font-weight:800;border-color:#34d399;">⚡ Central Operacional (11 Abas)</a><a href="./cirurgico/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">🔬 Painel Cirúrgico (Completo 202KB)</a><a href="./public/" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📊 Painel /public Original (101KB)</a><a href="./mobile.html" style="text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid;font-size:11px;white-space:nowrap;background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:600;border-color:rgba(148,163,184,.25);">📱 Compacto</a></div>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
       <div class="logo">BM</div>
       <div class="brand-txt">
         <h1>
-          BetMonitor Ops
+          Monitor Ops
           <span class="badge b-info" id="availHeaderBadge">Verificando...</span>
         </h1>
         <small id="lastSync">Conectando à telemetria da VM Azure (America/Sao_Paulo)...</small>
@@ -891,19 +891,19 @@
       </div>
       <div class="toolbar">
         <select id="logSvc" onchange="loadLogs()">
-          <option value="betmon-coupon-automation">betmon-coupon-automation</option>
-          <option value="betmon-watcher">betmon-watcher</option>
-          <option value="betmon-litellm">betmon-litellm</option>
-          <option value="betmon-self-healer">betmon-self-healer</option>
-          <option value="betmon-painel-dia">betmon-painel-dia</option>
-          <option value="betmon-quality-gates">betmon-quality-gates</option>
-          <option value="betmon-roulette">betmon-roulette</option>
-          <option value="betmon-checkin">betmon-checkin</option>
-          <option value="betmon-guesser">betmon-guesser</option>
+          <option value="monitor-coupon-automation">monitor-coupon-automation</option>
+          <option value="monitor-watcher">monitor-watcher</option>
+          <option value="monitor-litellm">monitor-litellm</option>
+          <option value="monitor-self-healer">monitor-self-healer</option>
+          <option value="monitor-painel-dia">monitor-painel-dia</option>
+          <option value="monitor-quality-gates">monitor-quality-gates</option>
+          <option value="monitor-roulette">monitor-roulette</option>
+          <option value="monitor-checkin">monitor-checkin</option>
+          <option value="monitor-guesser">monitor-guesser</option>
           <option value="spin-collector">spin-collector</option>
-          <option value="betmon-cross-apply">betmon-cross-apply</option>
+          <option value="monitor-cross-apply">monitor-cross-apply</option>
           <option value="token-healer">token-healer</option>
-          <option value="betmon-saldos">betmon-saldos</option>
+          <option value="monitor-saldos">monitor-saldos</option>
         </select>
         <select id="logStream" onchange="loadLogs()">
           <option value="both">Stdout + Stderr</option>
@@ -1067,11 +1067,11 @@
     </div>
     <div class="grid-2">
       <div class="card">
-        <div class="card-hdr"><span class="card-title">Log Recente — Roletas Diárias</span><button class="chip" onclick="loadExtraLog('betmon-roulette','rouletteLogBox')">Atualizar</button></div>
+        <div class="card-hdr"><span class="card-title">Log Recente — Roletas Diárias</span><button class="chip" onclick="loadExtraLog('monitor-roulette','rouletteLogBox')">Atualizar</button></div>
         <pre class="logs" id="rouletteLogBox" style="max-height:280px">Carregando...</pre>
       </div>
       <div class="card">
-        <div class="card-hdr"><span class="card-title">Log Recente — Check-in Diário</span><button class="chip" onclick="loadExtraLog('betmon-checkin','checkinLogBox')">Atualizar</button></div>
+        <div class="card-hdr"><span class="card-title">Log Recente — Check-in Diário</span><button class="chip" onclick="loadExtraLog('monitor-checkin','checkinLogBox')">Atualizar</button></div>
         <pre class="logs" id="checkinLogBox" style="max-height:280px">Carregando...</pre>
       </div>
     </div>
@@ -1146,9 +1146,9 @@ let cmdIndex = [], cmdSelectedIdx = 0;
 
 const API_ORIGIN = "";
 const API_FALLBACK_ORIGIN = location.hostname.includes("lantonny10")
-  ? "https://betmon-keepalive.davilima0987.workers.dev"
+  ? "https://monitor-keepalive.davilima0987.workers.dev"
   : "";
-const LIVE_WORKER_ORIGIN = "https://betmon-keepalive.davilima0987.workers.dev";
+const LIVE_WORKER_ORIGIN = "https://monitor-keepalive.davilima0987.workers.dev";
 
 function apiUrl(path, originOverride) {
   const base = originOverride !== undefined ? originOverride : API_ORIGIN;
@@ -1232,11 +1232,11 @@ async function _fetchStaticApi(path) {
     const comb = (Number(brl) + Number(bon)).toFixed(2);
     const nC = accountBankMeta?.com_medicao ?? accountBankData.length;
     const top = accountBankData[0] || {};
-    const ans = `${q ? "Consulta: '" + q.slice(0, 120) + "'\n\n" : ""}Central Operacional BetMonitor (100% Gratuito · GitHub Pages + Actions): Saldo Real Medido = R$ ${brl} BRL + R$ ${bon} Bônus (R$ ${comb} combinado) em ${nC} contas ao vivo. Maior conta: ${top.dominio || "bingu.bet"} (${top.conta || "—"}) com R$ ${Number(top.saldo_brl ?? top.brl ?? 0).toFixed(2)} (meta R$ 20,00). VegasClub (Laravel CSRF, 2 contas) e betmon-cloud (ALLOW_AUTO_REDEEM=1 a cada 30m) ativos.`;
+    const ans = `${q ? "Consulta: '" + q.slice(0, 120) + "'\n\n" : ""}Central Operacional Monitor (100% Gratuito · GitHub Pages + Actions): Saldo Real Medido = R$ ${brl} BRL + R$ ${bon} Bônus (R$ ${comb} combinado) em ${nC} contas ao vivo. Maior conta: ${top.dominio || "bingu.bet"} (${top.conta || "—"}) com R$ ${Number(top.saldo_brl ?? top.brl ?? 0).toFixed(2)} (meta R$ 20,00). VegasClub (Laravel CSRF, 2 contas) e monitor-cloud (ALLOW_AUTO_REDEEM=1 a cada 30m) ativos.`;
     return { ok: true, status: "OK", reply: ans, answer: ans };
   }
   if (p === "logs") {
-    const svc = (u.searchParams.get("service") || "betmon").replace(/\.service$|\.timer$/g, "").replace(/[^a-zA-Z0-9_.-]/g, "");
+    const svc = (u.searchParams.get("service") || "monitor").replace(/\.service$|\.timer$/g, "").replace(/[^a-zA-Z0-9_.-]/g, "");
     const lvl = (u.searchParams.get("level") || "ALL").toUpperCase();
     let r = await fetch(`./api/logs_${svc}.json?t=${Date.now()}`, { cache: "no-store" });
     if (!r.ok) r = await fetch(`./api/logs.json?t=${Date.now()}`, { cache: "no-store" });
@@ -1321,8 +1321,8 @@ function switchTab(name, btn) {
   document.getElementById("tab-" + name)?.classList.add("active");
   if (name === "modules" && !rawLogs) loadLogs();
   if (name === "spins") {
-    loadExtraLog("betmon-roulette", "rouletteLogBox");
-    loadExtraLog("betmon-checkin", "checkinLogBox");
+    loadExtraLog("monitor-roulette", "rouletteLogBox");
+    loadExtraLog("monitor-checkin", "checkinLogBox");
   }
   if (name === "coupons") renderWinsFull(winsDataCache);
 }
@@ -1394,7 +1394,7 @@ function renderHourlySvg(hourly) {
 
 /* Logs Explorer */
 async function loadLogs() {
-  const svc = document.getElementById("logSvc")?.value || "betmon-coupon-automation";
+  const svc = document.getElementById("logSvc")?.value || "monitor-coupon-automation";
   const n = document.getElementById("logLines")?.value || "160";
   const stream = document.getElementById("logStream")?.value || "both";
   const level = document.getElementById("logLevel")?.value || "ALL";
@@ -1443,7 +1443,7 @@ function copyCurrentLogs() {
 }
 
 function downloadCurrentLogs() {
-  const svc = document.getElementById("logSvc")?.value || "betmon";
+  const svc = document.getElementById("logSvc")?.value || "monitor";
   const txt = document.getElementById("logBox")?.textContent || "";
   const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
@@ -2398,8 +2398,8 @@ async function refreshAll() {
 
   /* Auxiliary logs when tab-modules active */
   if (document.getElementById("tab-modules")?.classList.contains("active")) {
-    loadExtraLog("betmon-guesser", "guesserLiveBox");
-    loadExtraLog("betmon-cross-apply", "crossLiveBox");
+    loadExtraLog("monitor-guesser", "guesserLiveBox");
+    loadExtraLog("monitor-cross-apply", "crossLiveBox");
   }
 
   /* Update connection indicator */
